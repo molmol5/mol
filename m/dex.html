@@ -111,7 +111,7 @@ a{color:inherit}
 </main>
 <aside id="d" aria-label="드래곤 상세"></aside>
 </div>
-<script src="dex-data.js?v=3fae5f78"></script>
+<script src="dex-data.js?v=0c91a7e7"></script>
 <script>
 (() => {
 const D = DEX.list, by = Object.fromEntries(D.map(d => [d.id, d])), $ = s => document.querySelector(s);
@@ -165,8 +165,8 @@ function stageRows(d) {
   const T = DEX.stages[d.t]; if (!T || !d.s.some(i => i > 4)) return '';
   const R = [[5, '캡슐', 0], [6, '각성', 1], [6, '진각성', 2], [7, '초월', 3], [8, '강림', 4], [8, '축복 8.0', 5], [8, '축복 9.0', 6]].filter(r => d.s.indexOf(r[0]) >= 0);
   let bad = 0;
-  const rows = R.map(([, n, i]) => { const v = T[i], q = d.t === '체력' && i === 0; bad |= q; const c = j => v[j] + (v[j + 3] ? ` <i>+${v[j + 3]}</i>` : ''); return `<tr><td>${n}${q ? ' *' : ''}</td><td>${c(0)}</td><td>${c(1)}</td><td>${c(2)}</td></tr>`; }).join('');
-  return `<h3>상위 단계 스탯 (${d.t}형 공통)</h3><div class="tw"><table><tr><th>단계</th><th>체력</th><th>공격</th><th>방어</th></tr>${rows}</table></div><p class="hint">45레벨, 7.0등급까지 키웠을 때의 값입니다(축복은 8.0·9.0). ${d.s.indexOf(6) >= 0 ? '작은 숫자는 각성 6강 또는 진각성 6돌에서 더해지는 양입니다. ' : ''}같은 타입이면 드래곤이 달라도 같습니다.${bad ? ' *표는 확인이 더 필요한 값입니다.' : ''}</p>`;
+  const rows = R.map(([, n, i]) => { const v = T[i], q = d.t === '체력' && i === 0; bad |= q; const c = j => v[j] + (v[j + 3] ? ` <i>+${v[j + 3]}</i>` : ''); const lv0 = { 각성: 20, 초월: 20, 강림: 30 }[n]; return `<tr><td>${n}${q ? ' *' : ''}${lv0 ? ` <small class="lv0">${lv0}레벨부터</small>` : ''}</td><td>${c(0)}</td><td>${c(1)}</td><td>${c(2)}</td></tr>`; }).join('');
+  return `<h3>상위 단계 스탯 (${d.t}형 공통)</h3><div class="tw"><table><tr><th>단계</th><th>체력</th><th>공격</th><th>방어</th></tr>${rows}</table></div><p class="hint">각성과 초월은 20레벨, 강림은 30레벨에서 시작합니다. 표는 45레벨, 7.0등급까지 키웠을 때의 값입니다(축복은 8.0·9.0). ${d.s.indexOf(6) >= 0 ? '작은 숫자는 각성 6강 또는 진각성 6돌에서 더해지는 양입니다. ' : ''}같은 타입이면 드래곤이 달라도 같습니다.${bad ? ' *표는 확인이 더 필요한 값입니다.' : ''}</p>`;
 }
 function stats(d) {
   const s = d.gs ? d.gs[G] : d.st, v = at(s, L), sk = d.sk[G] || (!d.gs && d.sk['성체']);
@@ -184,9 +184,9 @@ function open(id, keep) {
   <div class="stage"></div><div class="st">${d.s.map(i => `<button data-s="${i}">${SN[i]}</button>`).join('')}</div>${d.k === '교배' ? '<p class="hint">교배 전용 드래곤은 알 그림만 있습니다.</p>' : ''}
   ${(d.warn || []).map(w => `<p class="warn">${esc(w)}</p>`).join('')}
   <dl class="f"><dt>속성</dt><dd><span class="dot" style="display:inline-block"></span> ${d.e}</dd><dt>타입</dt><dd>${d.t}</dd><dt>초월등급 <button class="qm" data-tier aria-label="초월등급 뜻과 등급표">?</button></dt><dd>${d.tr == null ? (d.s.indexOf(7) >= 0 ? '미확인' : '초월 불가') : gr(d.tr)}</dd><dt>구분</dt><dd>${esc([d.k, d.sub].filter(Boolean).join(' · '))}</dd><dt>레벨업</dt><dd>${d.lv ? '가능' : '불가'}</dd><dt>코드화</dt><dd>${esc(CD[d.cd] || d.cd || '미확인')}</dd></dl>
-  <label><input type="checkbox" id="own"${own[id] ? ' checked' : ''}> 내 인벤토리에 있는 용</label>
+  <label><input type="checkbox" id="own"${own[id] ? ' checked' : ''}> 내 동굴에 있는 용</label>
   ${d.ds ? `<p class="ds">${esc(d.ds)}</p>` : ''}
-  <h3>레벨별 능력치</h3>${d.gs ? `<div class="st" id="gr" style="margin-bottom:8px">${Object.keys(d.gs).map(g => `<button data-g="${g}" aria-pressed="${g === G}">${g}</button>`).join('')}</div>` : ''}<div class="lv"><label for="lv">레벨</label><input id="lv" type="range" min="1" max="45" value="${L}"><output>${L}</output></div><div id="sv">${stats(d)}</div>
+  <h3>레벨별 능력치 (성체)</h3>${d.gs ? `<div class="st" id="gr" style="margin-bottom:8px">${Object.keys(d.gs).map(g => `<button data-g="${g}" aria-pressed="${g === G}">${g}</button>`).join('')}</div>` : ''}<div class="lv"><label for="lv">레벨</label><input id="lv" type="range" min="1" max="45" value="${L}"><output>${L}</output></div><div id="sv">${stats(d)}</div>
   ${stageRows(d)}
   <h3>획득처</h3>${d.src.length ? `<ul class="src">${d.src.map(s => `<li><span>${esc(s[0])}</span><span>${esc(s[1])}${s[2] ? ` <span style="color:var(--sub)">${esc(s[2])}</span>` : ''}</span></li>`).join('')}</ul>` : '<p class="hint" style="margin:0">획득처가 확인되지 않았습니다.</p>'}
   ${d.nt.map(n => `<p class="hint">${esc(n)}</p>`).join('')}${d.ch ? '<p class="hint">챔피언 대전 순위에서 제외된 드래곤입니다.</p>' : ''}

@@ -70,3 +70,20 @@ html .joint-box{grid-template-columns:minmax(0,1fr) auto!important}.joint-box>di
 :root[data-theme=dark] .inv-which button[aria-pressed=true]{background:#3a404a!important}
 
 .og-status,.og-metric{border:0!important;background:var(--fd)!important;border-radius:14px!important;color:var(--in)!important}
+/* 목록과 입력 칸의 경계: 접는 상자는 테두리로, 그 안의 줄과 칸은 흰 바탕으로 나눈다 */
+html .inv-sec .opt-fold.opt-fold{border:1px solid color-mix(in srgb,var(--mt) 26%,var(--cd))!important;overflow:hidden}html .inv-sec .opt-fold[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--mt) 26%,var(--cd))}.inv-sec .opt-fold>.of-body{padding-top:16px!important}
+html .inv-sec .opt-fold .of-body :is(select,input:not([type=checkbox])){background-color:var(--cd)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mt) 30%,var(--cd))!important}
+.acc-pick-levels{display:grid;gap:8px}html .acc-pick .acc-lv.acc-lv{background:var(--cd)!important;border:1px solid var(--ln)!important;margin:0!important;border-radius:14px!important}.acc-pick .acc-lv[open]{border-color:color-mix(in srgb,var(--ky) 45%,var(--ln))!important}.acc-lv-body{padding-top:4px!important}html .acc-pick .acc-lv button:not(.v8-q){background:var(--fd)!important}html .acc-pick .acc-lv button:not(.v8-q):hover{background:color-mix(in srgb,var(--ky) 14%,var(--cd))!important}
+.of-body>.grid.two>div{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:14px}.of-body>.grid.two .actions{margin:12px 0 0!important}
+html .inv-sec :is(.own-row,.sp-item,.acc-row,.acc-item){border:1px solid color-mix(in srgb,var(--mt) 24%,var(--cd))!important}
+/* 같은 용 구분 */
+.own-row{grid-template-columns:repeat(4,minmax(0,1fr)) auto!important}.own-row .own-name{grid-column:1/3}.own-row .own-tag{grid-column:3/-1}.own-row:not(:has(.own-tag)) .own-name{grid-column:1/-1}.own-act{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.own-tag b{color:var(--ky);font-weight:700}
+@media(max-width:860px){.own-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}.own-row :is(.own-name,.own-tag,.own-act){grid-column:1/-1!important}}
+/* 비용 입력 창 */
+html button.cost-open{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px!important;margin:18px 0 0;padding:0 18px!important;font-size:16px!important}.cost-open small{color:var(--mt);font-weight:500;font-size:14px}
+.cost-box{width:min(720px,calc(100vw - 24px));max-width:none;max-height:min(86dvh,820px);padding:0;border:0;border-radius:24px;background:var(--cd);color:var(--in);box-shadow:0 24px 80px #0005;overflow:auto}.cost-box::backdrop{background:#0b0f1a80}
+.cost-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px 10px;background:var(--cd)}.cost-head h3{margin:0!important;font-size:20px!important}.cost-note{margin:0!important;color:var(--mt);font-size:14.5px;line-height:1.55;padding:0 24px 6px}
+.cost-list{padding:0 24px 12px}.cost-list h4{margin:18px 0 8px!important}.cost-list .cost-g>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cost-list .cost-g:first-child>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cost-list label{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:10px!important;padding:6px 6px 6px 14px;border-radius:14px;background:var(--fd);color:var(--in)!important}.cost-list input{width:84px!important;flex:none;min-height:40px!important;padding:0 8px!important;text-align:center;background-color:var(--cd)!important}.cost-list .cost-g:first-child label{padding-left:12px}.cost-list .cost-g:first-child input{width:62px!important}
+.cost-foot{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 24px calc(18px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln)}.cost-foot .primary{flex:1}
+@media(max-width:600px){.cost-head,.cost-note,.cost-list,.cost-foot{padding-left:16px;padding-right:16px}.cost-list .cost-g>div{grid-template-columns:1fr}.cost-list .cost-g:first-child>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
