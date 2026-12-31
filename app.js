@@ -1,0 +1,256 @@
+/*! 제작·권리자: 몰라모르겠다고. 허락 없는 복제·추출·재구현 금지. */
+(()=>{'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),INV='midgard-boss-inventory-v1',TEAM='midgard-team-v1',DOM='@id.guildwar.app';
+const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,LOCK=I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>').replace('<svg','<svg class="lk"');
+// 메뉴: 큰 메뉴 > 탭 > 보기. 보기: [주소, 이름, 모듈, 모듈 안 탭, 잠금]. 이름 없는 탭은 메뉴에 안 보이고 다른 화면의 링크로만 간다
+const MENU={home:{n:'홈',i:I('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')},
+ box:{n:'인벤토리',i:I('<path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM6 4h12l2 4H4zM10 12h4"/>'),t:[['용·장비',[['inv','','jorm','inventory']]],['정령 판별',[['spirit','','spirit']]],['용 능력치',[['mine','','guild','r']]]]},
+ jorm:{n:'잠식된 요르문간드',i:I('<path d="M10.2 14 3.4 14.2 2.4 12.2 3.8 10.2 9 8.2C11.6 4.8 15.6 3 21 2.6c-3 1.6-5 3.4-6 6l5.6.6-4.2 3 4 2.8-3.8.8c.8 1.6 1 3.4.8 5.4"/><path d="M10.2 14 4.8 17l1.6 1.8 4.6-1c.6 1 .6 2.2 0 3.4"/><path d="m9.4 11 2 .5"/>'),t:[['내 팀',[['team','','jorm','team']]],['최적화',[['opt','','jorm','optimize']]],['전투 결과',[['battle','','jorm','battle']]],['더 강해지기',[['growth','다음에 키울 것','jorm','growth','jorm'],['peak','고점 찾기','jorm','spiritHigh','jorm']]]]},
+ war:{n:'길드전',i:I('<path d="m5 4 14 14M19 4 5 18M4 15l5 5M20 15l-5 5"/>'),t:[['공격 세팅',[['atk','내 3마리','guild','a'],['bb','버프별 비교','guild','b'],['sa','정령 분석','guild','sa']]],['길뚫기',[['road','','guild','p']]],['3vs3',[['three','','guild','x']]],['길드',[['gm','길드원','guild','gm'],['gdr','길드 드래곤','guild','g','guild']]],['',[['week','','guild','w']]]]},
+ colo:{n:'콜로세움',i:I('<path d="M3 9c0-2.2 4-4 9-4s9 1.8 9 4-4 4-9 4-9-1.8-9-4z"/><path d="M3 9v7c0 2.2 4 4 9 4s9-1.8 9-4V9M8 13v6.500M12 13.500V20M16 13v6.5"/>'),t:[['솔로',[['solo','','colo','solo']]],['태그',[['tag','','colo','tag']]],['토너먼트',[['tour','','colo','tour']]]]},
+ dex:{n:'도감',i:I('<path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a1 1 0 0 0 1 1h13v-3"/>'),m:'dex'}};
+const VI={'home':'<path d="M4 11.2 12 4.5l8 6.7V19a1.2 1.2 0 0 1-1.2 1.2H15V14H9v6.2H5.2A1.2 1.2 0 0 1 4 19z"/>',
+ 'box/inv':'<path d="M4 8.5h16V19a1.2 1.2 0 0 1-1.2 1.2H5.2A1.2 1.2 0 0 1 4 19zM6.2 4h11.6L20 8.5H4zM9.5 12.5h5"/>','box/mine':'<path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/>','box/spirit':'<path d="M12 3.5c.9 4.8 3.2 7.2 8 8-4.8.9-7.1 3.2-8 8-.9-4.8-3.2-7.1-8-8 4.8-.8 7.1-3.2 8-8z"/>',
+ 'jorm/team':'<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>','jorm/opt':'<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.4"/><circle cx="8.5" cy="17" r="2.4"/>','jorm/battle':'<path d="M3.5 12h4l2.6-7 4 14 2.6-7h3.8"/>','jorm/growth':'<path d="m4 17 5.5-6 4 3.5L20 7M15 7h5v5"/>',
+ 'war/atk':'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>','war/road':'<circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="5.5" r="2.2"/><path d="M8.2 18.5H15a3.3 3.3 0 0 0 0-6.6H9a3.2 3.2 0 0 1 0-6.4h6.8"/>','war/three':'<path d="m5 4 14 14M19 4 5 18M4 15l5 5M20 15l-5 5"/>','colo/solo':'<circle cx="12" cy="7.5" r="3.8"/><path d="M4.5 20.500c0-4 3-7 7.5-7s7.5 3 7.5 7"/>','colo/tag':'<circle cx="12" cy="7" r="3"/><circle cx="5" cy="10.5" r="2.2"/><circle cx="19" cy="10.5" r="2.2"/><path d="M6.8 20c0-3.4 2-5.8 5.2-5.800s5.2 2.4 5.2 5.800M2 18.500c0-2.2 1-3.6 2.8-4M22 18.500c0-2.2-1-3.6-2.8-4"/>','colo/tour':'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4.5 3.4 4.800M17 6h3c0 3-1 4.5-3.4 4.800M12 14v4M8 20.500h8M9.5 20.500c0-1.5 1-2.5 2.5-2.500s2.5 1 2.5 2.5"/>','war/gm':'<circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c0-3.6 2.5-6 6-6s6 2.4 6 6M16 5.4a3.5 3.5 0 0 1 0 6.2M17.5 14.4c2.2.8 3.5 2.8 3.5 5.6"/>','dex':'<path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a1 1 0 0 0 1 1h13v-3"/>'},AR=I('<path d="m9 5 7 7-7 7"/>').replace('<svg','<svg class="ar"');
+const VIEWS={};for(const k in MENU)for(const [n,L] of MENU[k].t||[])for(const v of L)VIEWS[k+'/'+v[0]]={p:k+'/'+v[0],k,s:v[0],tab:n,name:v[1]||n,m:v[2],t:v[3],need:v[4],sib:L};
+const WHY={growth:['다음에 무엇을 키울까요?','피해가 가장 많이 오르는 순서로 키울 것을 골라 주고, 목표 팀까지 가는 길도 짜 줘요.'],peak:['내 팀은 어디까지 강해질까요?','아직 없는 장비까지 넣어 보고 가장 센 모습을 찾아요. 2군 편성과 더 꼼꼼한 최적화도 함께 열려요.'],gdr:['길드 드래곤 젬 배치','예상 공격팀에 맞춰 젬 배치를 최적화하고, 한 번에 몇 점을 내줄지 미리 봐요.']};
+const TIER={jorm:'잠식된 요르문간드 심화',guild:'길드 드래곤'};
+let A,F,me=null,id='',grant={},admin=false,mods={},cur='home',last=null,saveT=0,cloud={t:0,ok:false,h:''},busySync=false,pendId='',on=false,ready=false,fail='',after=null,shown=false,cover=!localStorage.getItem('dv-seen');
+const back=!cover; // 전에 들어온 적이 있으면 표지를 건너뛰고 메뉴부터 보여 준다
+
+const eul=w=>{const c=w.charCodeAt(w.length-1);return w+(c>=0xac00&&c<=0xd7a3&&(c-0xac00)%28===0?'를':'을');};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600);};
+const ask=(t,yes,no='취소')=>new Promise(r=>{const d=$('#dlg');d.innerHTML=`<p>${t}</p><div class="acts"><button class="b" value="">${no}</button><button class="b p" value="1">${yes}</button></div>`;const end=v=>{d.onclick=d.oncancel=null;r(v);};d.onclick=e=>{const b=e.target.closest('button');if(b){d.close();end(b.value==='1');}};d.oncancel=()=>end(false);d.showModal();});
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+const js=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('인터넷 연결을 확인해 주세요.'));document.head.append(s);});
+const gz=async(t,dec)=>{const st=new Blob([t]).stream().pipeThrough(dec?new DecompressionStream('gzip'):new CompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer());};
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s);},ub64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const pack=async s=>b64(await gz(s)),unpack=async s=>new TextDecoder().decode(await gz(ub64(s),true));
+const ERR=e=>({'auth/invalid-credential':'아이디나 비밀번호가 틀렸어요.','auth/wrong-password':'아이디나 비밀번호가 틀렸어요.','auth/user-not-found':'없는 아이디예요.','auth/email-already-in-use':'이미 있는 아이디예요.','auth/weak-password':'비밀번호는 6자 이상이어야 해요.','auth/too-many-requests':'너무 많이 시도했어요. 잠시 뒤 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.','permission-denied':'권한이 없어요.'})[e&&e.code]||(e&&e.message)||'문제가 생겼어요.';
+
+// ---- 계정별 저장: 이 브라우저의 잠식된 요르문간드·인벤토리 저장 내용을 계정에 통째로 맞춘다 ----
+const SKIP=/^midgard-(theme|regression|long-run|restored|setup)/,keys=()=>Object.keys(localStorage).filter(k=>/^(midgard-|dv-box-)/.test(k)&&!SKIP.test(k)).sort();
+const snap=()=>JSON.stringify(Object.fromEntries(keys().map(k=>[k,localStorage.getItem(k)])));
+const wipe=()=>{keys().forEach(k=>localStorage.removeItem(k));localStorage.removeItem('dv-guild');};
+const put=s=>{wipe();for(const [k,v] of Object.entries(JSON.parse(s)))if(/^(midgard-|dv-box-)/.test(k)&&typeof v==='string')localStorage.setItem(k,v);};
+const doc=()=>F.doc(`users/${me.uid}/app/box`);
+async function cloudLoad(){const d=await doc().get(),x=d.exists?d.data():null,mine=localStorage.getItem('dv-uid')===me.uid;
+ if(x){const s=await unpack(x.s);if(!mine||!localStorage.getItem('dv-dirty'))put(s);else if(s!==snap()&&x.t!==jget('dv-t',0)){if(await ask('다른 기기에서 저장한 내용이 있어요. 이 기기에도 아직 저장하지 못한 내용이 있어요.','다른 기기 내용 쓰기','이 기기 내용 쓰기'))put(s);}cloud.t=x.t;}
+ else if(!mine)wipe();
+ localStorage.setItem('dv-uid',me.uid);cloud.ok=true;cloud.h=x?snap():'';jset('dv-t',cloud.t);localStorage.removeItem('dv-dirty');}
+async function cloudSave(force){clearTimeout(saveT);if(!me||!cloud.ok)return;try{mods.jorm?.api?.flush();}catch{}const s=snap();if(s===cloud.h&&!force)return;localStorage.setItem('dv-dirty','1');
+ try{const z=await pack(s),t=Math.max(Date.now(),cloud.t+1);if(z.length>1e6)throw new Error('저장할 내용이 너무 커요. 안 쓰는 팀 프리셋을 지워 주세요.');
+  await F.runTransaction(async x=>{const d=await x.get(doc());if(!force&&d.exists&&d.data().t!==cloud.t)throw Object.assign(new Error(),{code:'dv/other'});x.set(doc(),{s:z,t});});
+  cloud.t=t;cloud.h=s;jset('dv-t',t);localStorage.removeItem('dv-dirty');bar('');}
+ catch(e){if(e.code==='dv/other'&&noPet(s)===noPet(cloud.h)){cloud.h=s;localStorage.removeItem('dv-dirty');}else if(e.code==='dv/other'){cloud.ok=false;bar('다른 기기에서 저장한 내용이 있어요.',[['그 내용 불러오기',()=>{localStorage.removeItem('dv-dirty');location.reload();}],['지금 화면으로 덮어쓰기',()=>{cloud.ok=true;cloudSave(true);}]]);}else{bar('계정에 저장하지 못했어요. 이 기기에는 남아 있어요. '+esc(ERR(e)),[['다시 저장',()=>cloudSave()]]);}}}
+const noPet=s=>{try{const o=JSON.parse(s);delete o['dv-box-pet'];return JSON.stringify(o);}catch{return s;}};
+const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(cloudSave,2500);};
+setInterval(()=>{if(me&&cloud.ok&&snap()!==cloud.h)saveSoon();},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudSave();});
+function bar(t,acts=[]){const e=$('#bar');e.hidden=!t;e.innerHTML=t?`<span>${t}</span>`+acts.map((a,i)=>`<button class="b s" data-i="${i}">${a[0]}</button>`).join(''):'';e.onclick=v=>{const b=v.target.closest('button');if(b){acts[b.dataset.i][1]();}};}
+
+// ---- 인벤토리 ----
+const fresh=()=>{const g=()=>Object.fromEntries([33,34,35,36,38,40,42,44].map(l=>[l,0]));return {version:3,gems:{hp:g(),atk:g(),def:g()},accessories:[],spirits:[],pendants:[],pendantConfig:{moonQty:0,sunQty:0,autoOptimize:true},dragons:[],potions:{dodge:{6:0,7:0,8:0},crit:{6:0,7:0,8:0}},nextId:1};};
+const getInv=()=>mods.jorm?.api?mods.jorm.api.getInv():Object.assign(fresh(),ready&&!me?{}:jget(INV,{}));
+const setInv=o=>{if(mods.jorm?.api)mods.jorm.api.setInv(o);else jset(INV,o);saveSoon();};
+const nk=Spec.nameKey,NM=new Map();DEXN.forEach(d=>[d[1],...d[4].split('/')].forEach(n=>{const k=nk(n);if(k&&!NM.has(k))NM.set(k,d);}));
+const hasDragon=(v,d)=>v.dragons.some(x=>NM.get(nk(x.name))===d||nk(x.name)===nk(d[1]));
+function addDragon(d){const v=getInv();if(!['공방','체방','체공','공격','방어','체력','공각'].includes(d[3])){toast('이 용은 팀에 쓸 수 없는 타입이에요.');return false;}if(hasDragon(v,d))return true;if(!gate({fn:()=>{addDragon(d);mods.dex?.api?.refresh?.();},why:`로그인하면 ${eul(d[1])} 인벤토리에 넣어요.`}))return false;v.dragons.push({id:v.nextId++,name:d[1],type:d[3]==='공각'?'공각':d[3]+'형',element:d[2]==='빛'?'light':d[2]==='어둠'?'dark':'neutral',qty:1});setInv(v);pull();toast(`${eul(d[1])} 인벤토리에 넣었어요`);return true;}
+function dropDragon(d){if(!on)return;const v=getInv(),n=v.dragons.length;v.dragons=v.dragons.filter(x=>NM.get(nk(x.name))!==d);if(v.dragons.length!==n){setInv(v);pull();toast(`${eul(d[1])} 인벤토리에서 뺐어요`);}}
+// 길드전 화면과 맞추기
+function pull(){const G=mods.guild?.api;if(!G||busySync||!G.ok()||G.busy())return;const g=G.g();if(!g.main)return;const J=mods.jorm?.api;if(J&&J.busy())return;busySync=true;
+ try{const v=getInv(),r=Spec.sync(v,g,G.dex);if(r.dir){G.setLink(JSON.parse(JSON.stringify(r.link)));if(r.dir!=='g')setInv(v);if(r.dir!=='s')G.apply();}}catch(e){console.error(e);bar('인벤토리와 길드전을 맞추지 못했어요. 새로고침해 주세요.');}finally{busySync=false;}}
+
+window.DVHost={
+ ready(m){const x=mods[m];if(!x)return;x.api=x.el.contentWindow.__mod;x.wait?.remove();x.wait=null;if(m==='guild')pull();menu();if(x.want){const t=x.want;x.want=null;x.api.go(t);}},
+ changed(){clearTimeout(DVHost.t);DVHost.t=setTimeout(()=>{pull();week();},900);},
+ tab(m,t){if(!mods[m]||mods[m].el.hidden||mods[m].want||$('#frames').hidden)return;const x=Object.values(VIEWS).find(v=>v.m===m&&v.t===t);if(!x||x.p===cur||(x.need&&!open(x.need)))return;cur=x.p;try{history.replaceState(null,'','#'+cur);}catch{}menu();},
+ squad(){if(me&&(cur.startsWith('jorm/')||cur==='box/inv'))menu();},
+ lock(n){askFor('jorm',n,'이 기능은 관리자가 허락한 계정에서 열려요.');},
+ spiritCount(s){const k=x=>JSON.stringify([x.slots.map(q=>[q.stat,q.mode]),x.bonus]);return getInv().spirits.filter(x=>k(x)===k(s)).reduce((a,x)=>a+(+x.qty||0),0);},
+ // 콜로세움 화면에 넘기는 것: 인벤토리, 도감, 용 능력치(본계 기준)
+ getInv,key:nk,dex:n=>NM.get(nk(n))||null,go:p=>go(p),saved:saveSoon,invHash:()=>Spec.simHash(getInv()),pic:i=>{const d=DEXN.find(x=>String(x[0])===String(i));return d?pic(d):'';},
+ async base(){const d=await guildDoc();if(!d||!d.a)return {roster:[],col:[240,60,60]};const p=d.prof,m=p&&p.list&&p.list[0],o=m&&p.cur!==m.id?p.data?.[m.id]||{}:{'a.roster':d.a.roster,'a.col':d.a.col},c=(o['a.col']||[]).map(Number);return {roster:o['a.roster']||[],col:c.length===3&&c.every(Number.isFinite)?c:[240,60,60]};},
+ kinds(t,e){const E=['땅','물','불','바람','빛','어둠','여명','황혼','악몽'][e],v=getInv(),L=DEXN.filter(d=>d[3]===t&&(!E||d[2]===E)&&!/p1\.webp$/.test(d[5])),own=L.filter(d=>hasDragon(v,d));return [...own,...L.filter(d=>!own.includes(d))].slice(0,3).map(d=>d[1]);},
+ dragonNames(){return [...new Set(getInv().dragons.map(d=>d.name).filter(Boolean))];},
+ result(r){if(r.damage==null)return;const L=jget('dv-box-log',[]);L.unshift({t:Date.now(),d:Math.round(r.damage),k:r.defeated,s:r.squad});jset('dv-box-log',L.slice(0,30));saveSoon();},
+ addSpirits(L){if(!gate({why:'로그인하면 읽은 정령을 인벤토리에 넣을 수 있어요. 지금 화면은 그대로 남아 있어요.'}))return false;const v=getInv(),k=x=>JSON.stringify([x.slots.map(q=>[q.stat,q.mode]),x.bonus,x.boundType||'any',x.boundElement||'any',x.boundBy==='name'?x.boundName:'']);for(const s of L){const e=v.spirits.find(x=>k(x)===k(s));if(e)e.qty=(+e.qty||0)+s.qty;else v.spirits.push({id:v.nextId++,name:'',...JSON.parse(JSON.stringify(s))});}setInv(v);pull();return true;},
+ addSpirit(s){if(!gate({why:'로그인하면 읽은 정령을 인벤토리에 넣을 수 있어요. 지금 화면은 그대로 남아 있어요.'}))return '로그인한 뒤 다시 눌러 주세요.';const v=getInv(),k=x=>JSON.stringify([x.slots.map(q=>[q.stat,q.mode]),x.bonus,x.boundType||'any',x.boundElement||'any',x.boundBy==='name'?x.boundName:'']),e=v.spirits.find(x=>k(x)===k(s));if(e)e.qty=(+e.qty||0)+1;else v.spirits.push({id:v.nextId++,name:'',...JSON.parse(JSON.stringify(s))});setInv(v);pull();return e?`같은 정령이 있어서 ${e.qty}개로 늘렸어요.`:'인벤토리에 넣었어요. 잠식된 요르문간드와 길드전에서 바로 쓸 수 있어요.';},
+ ownMap(D){const v=getInv(),S=new Set(v.dragons.map(x=>{const d=NM.get(nk(x.name));return d?String(d[0]):'';}));return Object.fromEntries(D.filter(d=>S.has(String(d.id))).map(d=>[d.id,1]));},
+ own(d,on){const x=DEXN.find(q=>String(q[0])===String(d.id));if(x){if(on){if(!addDragon(x))mods.dex.api.refresh();}else dropDragon(x);}}
+};
+
+// ---- 기능 불러오기: 코드는 로그인한 계정에만, 잠긴 코드는 허용된 계정에만 서버가 내준다 ----
+const open=k=>admin||grant[k]===true;
+const FONT='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">',UI=m=>['base',m].map(f=>`<link rel="stylesheet" href="${new URL('ui/'+f+'.css',location.href).href}${DVC.v?'?v='+DVC.v:''}">`).join('');
+async function code(m){const n=m+(m!=='colo'&&open(m)?'_full':'_basic');
+ if(LOCAL&&window.DVMock)return window.DVMock.module(n);
+ const h=await F.doc('modules/'+n).get();if(!h.exists)throw new Error('아직 준비 중인 기능이에요.');const k=h.data().n,P=await Promise.all([...Array(k)].map((_,i)=>F.doc(`modules/${n}/parts/${i}`).get()));return unpack(P.map(d=>d.data().d).join(''));}
+async function load(m){if(mods[m])return mods[m];const el=document.createElement('iframe'),w=document.createElement('div');el.allow='display-capture';el.title={jorm:'잠식된 요르문간드와 인벤토리',guild:'길드전',colo:'콜로세움',spirit:'정령 판별',dex:'도감'}[m];w.className='wait';w.textContent='불러오는 중이에요…';$('#frames').append(el,w);const x=mods[m]={el,wait:w};
+ try{const T=document.documentElement.dataset.theme;if(m==='jorm')localStorage.setItem('midgard-theme',T);if(m==='jorm'&&!localStorage.getItem('midgard-tour-v1'))localStorage.setItem('midgard-tour-v1','1');
+  const h=m==='jorm'||m==='guild'||m==='colo'?await code(m):await (await fetch(`m/${m}.html`,{cache:'no-cache'})).text(),base=new URL(m==='dex'||m==='spirit'?'m/':'./',location.href).href;
+  el.srcdoc=h.replace(/<head>/i,`<head><base href="${base}">`).replace(/<\/head>/i,`${FONT}${UI(m)}<script>document.documentElement.dataset.theme=${JSON.stringify(T)};document.documentElement.style.cssText='--h:${hue()[0]};--k:${hue()[1]}'<\/script></head>`);
+  el.onload=()=>{try{window.DVGuard(el.contentWindow);el.contentDocument.documentElement.dataset.theme=document.documentElement.dataset.theme;tone(el.contentDocument);}catch{}if(m==='spirit'||m==='dex'){x.api=el.contentWindow.__mod||{go(){}};w.remove();x.wait=null;if(x.want&&m==='dex'){x.api.open(x.want);x.want=null;}}};
+ }catch(e){w.innerHTML=`<div><p>${esc(ERR(e))}</p><p><button class="b" style="margin-top:12px">다시 불러오기</button></p></div>`;w.querySelector('button').onclick=()=>{el.remove();w.remove();delete mods[m];go(cur);};}
+ return x;}
+
+// ---- 화면 이동 ----
+const find=p=>{const [k,s]=p.split('/'),M=MENU[k];if(!M)return null;if(!M.t)return {p:k,k,m:M.m};const v=VIEWS[p]||VIEWS[k+'/'+M.t[0][1][0][0]];return {...v,lock:v.need&&!open(v.need)?v.need:''};};
+function week(){const w=mods.guild?.api?.ok?.()&&mods.guild.api.week();if(w&&w.txt!==jget('dv-week','')){jset('dv-week',w.txt);if(cur.startsWith('war'))menu();}return jget('dv-week','');}
+// 화면 색: 바탕색은 그 화면의 그림에서, 버튼색은 메뉴에서 정한다. 색상 각도만 바꾸므로 글자가 읽히는 정도는 어디서나 같다
+const HUE={'box/inv':325,'box/mine':12,'box/spirit':345,'jorm/team':355,'jorm/opt':2,'jorm/battle':359,'jorm/growth':310,'jorm/peak':278,'war/atk':357,'war/bb':318,'war/sa':355,'war/road':288,'war/three':296,'war/gm':328,'war/gdr':135,'war/week':316,dex:308,'colo/solo':286,'colo/tag':300,'colo/tour':268,my:272,set:310},KEY={box:325,jorm:4,war:298,colo:274,dex:308};
+const hue=()=>[HUE[cur]??335,KEY[cur.split('/')[0]]??345];
+function tone(d){const e=d&&d.documentElement;if(!e)return;const [h,k]=hue();e.style.setProperty('--h',h);e.style.setProperty('--k',k);}
+function menu(){$('#app').classList.toggle('land',cur==='home');$('#app').classList.toggle('cover',cur==='home'&&cover);const x=find(cur),k=x?x.k:cur,M=MENU[k],e=$('#head'),B=(p,n,on,lk)=>`<button class="hi" data-go="${p}"${on?' aria-current="page"':''}>${I(VI[p]||'')}<span>${n}</span>${lk?LOCK:''}</button>`;
+ const mo=Object.entries(MENU).sort((a,b)=>!!a[1].t-!!b[1].t),lo=Object.entries(MENU);$('#main').innerHTML=mo.map(([q,v])=>(v.t?`<div class="g">${v.n}</div>`+v.t.filter(t=>t[0]).map(([n,L])=>B(q+'/'+L[0][0],n,x&&x.k===q&&x.tab===n,L.every(z=>z[4]&&!open(z[4])))).join(''):B(q,v.n,q===k))).join('')+lo.map(([q,v])=>`<button class="low" data-go="${q}"${q===k?' aria-current="page"':''}>${v.i}${v.n}</button>`).join('');
+ {const e=$('#me'),g=ready&&!me;e.classList.toggle('guest',g);e.classList.toggle('busy',!on&&!g);if(g){delete e.dataset.go;e.dataset.login='';}else{delete e.dataset.login;e.dataset.go='set';}e.setAttribute('aria-label',g?'로그인':'설정');e.innerHTML=g?'로그인':`<i>${esc((id[0]||'').toUpperCase())}</i><span>${esc(id)}</span>`;}if(cur==='home'||innerWidth>860)$('#ttl').innerHTML='<i class="mol" role="img" aria-label="MOL"></i>';else $('#ttl').innerHTML=`<i class="mol" role="img" aria-label="MOL"></i><b>${cur==='set'?'설정':cur==='my'?'내 현황':M?M.n:''}</b>`;tone(document);for(const m in mods)if(!mods[m].el.hidden)tone(mods[m].el.contentDocument);
+ const ti={dex:'도감',my:'내 현황',set:'설정'}[cur];$('#app').style.setProperty('--pic',`url(art/p/${cur==='home'?'set':cur.replace('/','-')}.jpg)`);e.classList.toggle('solo',!!ti);if(ti){e.hidden=false;e.innerHTML=`<h1>${ti}</h1>`;return;}e.hidden=!(M&&M.t)||!!(x&&x.lock);if(!(M&&M.t))return;if(x.lock)e.hidden=innerWidth>860;
+ const tabs=M.t.filter(t=>t[0]).map(([n,L])=>`<button role="tab" data-go="${k}/${jget('dv-view-'+k+n,'')||L[0][0]}" aria-selected="${n===x.tab}">${n}${L.every(v=>v[4]&&!open(v[4]))?LOCK:''}</button>`).join('');
+ let c='';const seg=x.sib.length>1?`<div class="seg">${x.sib.map(v=>`<button data-go="${k}/${v[0]}" aria-pressed="${v[0]===x.s}">${v[1]}${v[4]&&!open(v[4])?LOCK:''}</button>`).join('')}</div>`:'';
+ if(k==='war'&&x.s!=='gm'){const w=week();c+=x.s==='week'?'<button class="go" data-go="war/atk">공격 세팅으로 돌아가기</button>':`<span>이번 주 <b>${esc(w||'버프')}</b></span><button class="go" data-go="war/week">바꾸기</button>`;}
+ if(cur==='jorm/opt')c+='<button class="go" data-go="box/inv">인벤토리 열기</button>';
+ const J=x.m==='jorm'&&mods.jorm?.api,sq=J&&J.squad?J.squad():0;
+ if(cur==='box/inv')c+='<button class="go" data-go="box/spirit">정령 판별하기</button>';
+ if(sq)c+=`<div class="seg" role="group" aria-label="편성">${[1,2].map(n=>`<button data-sq="${n}" aria-pressed="${n===sq}">${n}군${n===2&&!open('jorm')?LOCK:''}</button>`).join('')}</div>`;
+ e.innerHTML=`<div class="tabs" role="tablist">${tabs}</div><h1>${x.s==='week'?'이번 주 버프':x.tab}</h1>${seg}${c?`<div class="ctx">${c}</div>`:''}`;const a=e.querySelector('[aria-selected=true]');if(a&&a.offsetParent)a.parentNode.scrollLeft=a.offsetLeft-60;}
+addEventListener('resize',()=>{if(shown)menu();});
+// 로그인 없이 쓰는 화면은 홈, 도감, 정령 판별, 설정(밝기와 문의)뿐이다. 나머지는 로그인 창을 띄우고, 로그인하면 가려던 곳으로 바로 보낸다
+const FREE=['dex','spirit'];
+function gate(a){if(on)return true;
+ if(!shown&&(ready||fail))go('home');
+ if(shown)history.replaceState(null,'','#'+cur);if(fail)failBar();else if(ready&&!me)login(a);else{after=a;if(shown)toast('내 정보를 불러오는 중이에요');else $('#page').innerHTML='<p class="load mute">내 정보를 불러오는 중이에요…</p>';}
+ return false;}
+const failBar=()=>bar(esc(fail),[['다시 불러오기',()=>location.reload()]]);
+async function go(p,arg){let x=find(p);if(p!=='set'&&p!=='home'&&p!=='my'&&!x){p='home';x=null;}if(p==='home')x=null;
+ if(x&&x.s&&!p.includes('/'))x=find(jget('dv-last-'+x.k,'')||x.p);
+ if((x&&!FREE.includes(x.m)||p==='my')&&!gate({p:x?x.p:p,arg,why:`로그인하면 ${eul(p==='my'?'내 현황':x.k==='box'?'인벤토리':MENU[x.k].n)} 바로 쓸 수 있어요.`}))return;shown=true;
+ if(x){p=x.p;if(x.s&&x.s!=='week'){jset('dv-last-'+x.k,p);if(x.sib.length>1)jset('dv-view-'+x.k+x.tab,x.s);}}cur=p;if(p!=='home'){cover=false;try{localStorage.setItem('dv-seen','1');}catch{}}menu();setTimeout(()=>DVPet.sync());try{if(location.hash!=='#'+p)history.pushState(null,'','#'+p);}catch{}
+ const native=!x||x.lock;$('#page').hidden=!native;$('#frames').hidden=!!native;if(native){$('#page').scrollTop=0;if(x&&x.lock)locked(x);else p==='set'?settings():p==='my'?mine():home();return;}jset('dv-last-page',p);
+ for(const m in mods){mods[m].el.hidden=m!==x.m;if(mods[m].wait)mods[m].wait.hidden=m!==x.m;}
+ tone(mods[x.m]?.el.contentDocument);const M=await load(x.m);if(cur!==p)return;if(x.m==='dex'){if(M.api){M.api.refresh();if(arg)M.api.open(arg);}else M.want=arg;return;}
+ if(x.m==='guild')pull();if(x.m==='colo')mods.guild&&pull();if(M.api){if(x.t)M.api.go(x.t);}else M.want=x.t;}
+addEventListener('popstate',()=>go(location.hash.slice(1)||'home'));
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sq]');if(s){if(s.dataset.sq==='2'&&!open('jorm'))return askFor('jorm','2군','1군이 먼저 싸우고 남은 체력을 2군이 이어서 치는 기능이에요. 관리자가 허락한 계정에서 열려요.');mods.jorm.api.squad(+s.dataset.sq);return menu();}if(e.target.closest('[data-login]'))return login({});const b=e.target.closest('[data-go]');if(b){if(b.dataset.go==='home'&&cur==='home'&&shown)setCover(true);else go(b.dataset.go,b.dataset.arg);$('#found').hidden=true;$('#find').value='';}else if(!e.target.closest('.find'))$('#found').hidden=true;});
+
+const pic=d=>'m/'+d[5],art=d=>`<img src="m/img/${d[0]}/adult.webp" data-s="${pic(d)}" alt="" loading="lazy">`,JORM='';
+document.addEventListener('error',e=>{const i=e.target;if(i.dataset&&i.dataset.s){i.src=i.dataset.s;delete i.dataset.s;}},true);
+// 대문: 특정 기능의 숫자는 두지 않는다. 내 숫자는 '내 현황'(mine)에 모은다
+// 표지(cover)는 처음 들어왔을 때 화면을 꽉 채운다. 누르거나 밀면 위로 올라가고 메뉴가 따라 올라온다. 메뉴 맨 위에서 아래로 당기면 표지로 돌아간다
+function home(){const T=(c,p,n,t,a)=>`<button class="door ${c}" data-go="${p}"><img src="art/${a}.jpg" alt=""><span class="tx"><b>${n}</b><span>${t}</span></span></button>`,P=$('#page');
+ P.innerHTML=`<div><section class="gate"><img class="bg" src="main.jpg" alt=""><h1><img class="logo" src="logo.png" alt="MOL 드빌 도우미"></h1><button class="down" aria-label="메뉴 보기">${I('<path d="m5 9 7 7 7-7"/>')}</button></section>
+  <div class="menu"><div class="doors">${T('inv','box/inv','인벤토리','용과 장비를 먼저 여기에 넣어요.','inv')+T('spi','box/spirit','정령 판별','사진이나 영상으로 쓸 만한지 바로 봐요.','spirit')+T('jor','jorm','잠식된 요르문간드','가진 장비로 가장 센 팀을 찾아요.','jorm')+T('war','war','길드전','이번 주 버프에 맞는 세팅과 길을 골라요.','war')+T('col','colo','콜로세움','솔로, 태그, 토너먼트 세팅을 맞춰요.','colo')+T('dex','dex','도감','모든 용의 모습과 능력치를 찾아요.','dex')}</div>
+  <p class="made">made by molmol</p></div></div>`;
+ $('.gate').onclick=()=>setCover(false);setCover(cover);}
+let movedAt=0,rolledAt=0;
+function setCover(v){const g=$('.gate'),m=$('.menu');if(!g)return;if(v!==cover)movedAt=Date.now();cover=v;if(!v)try{localStorage.setItem('dv-seen','1');}catch{}if(v)$('#page').scrollTop=0;$('#app').classList.toggle('cover',v);DVPet.sync();g.inert=!v;m.inert=v;g.style.transform=m.style.transform='';$('#app').classList.remove('drag');}
+{const P=$('#page'),at=()=>cur==='home'&&!P.hidden&&!!$('.gate');let y0=null,x0=0,d=0;
+ // 휠: 한 번 굴리면 한 화면을 넘긴다. 메뉴를 훑어 올라오다 그대로 표지까지 넘어가지 않게, 멈췄다가 다시 올릴 때만 돌아간다
+ P.addEventListener('wheel',e=>{if(!at()||e.ctrlKey)return;const n=Date.now(),still=n-rolledAt>220;rolledAt=n;if(n-movedAt<750){e.preventDefault();return;}if(cover){e.preventDefault();if(e.deltaY>0)setCover(false);}else if(!back&&e.deltaY<0&&P.scrollTop<=0&&still)setCover(true);},{passive:false});
+ P.addEventListener('touchstart',e=>{y0=at()&&e.touches.length===1&&(cover||!back&&P.scrollTop<=0)?e.touches[0].clientY:null;x0=e.touches[0].clientX;d=0;},{passive:true});
+ P.addEventListener('touchmove',e=>{if(y0===null)return;const t=e.touches[0].clientY-y0;if(!d&&Math.abs(e.touches[0].clientX-x0)>Math.abs(t)){if(cover)e.preventDefault();return;}if(cover?t>0:t<0){if(!cover&&!d){y0=null;return;}d=0;}else d=t;if(e.cancelable)e.preventDefault();
+  const h=innerHeight,p=cover?d:-h+d;$('#app').classList.add('drag');$('.gate').style.transform=`translateY(${p}px)`;$('.menu').style.transform=`translateY(${h+p}px)`;},{passive:false});
+ const end=e=>{if(y0===null)return;y0=null;if(!$('.gate')||!$('#app').classList.contains('drag'))return;$('.gate').offsetHeight;setCover(e.type==='touchend'&&Math.abs(d)>50?!cover:cover);};P.addEventListener('touchend',end);P.addEventListener('touchcancel',end);
+ addEventListener('keydown',e=>{if(!at()||!cover||$('dialog[open]')||e.target.closest?.('input,button'))return;if(['ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();setCover(false);}});}
+function mine(){const v=getInv(),q=L=>L.reduce((a,x)=>a+(+x.qty||0),0),n={s:q(v.spirits),a:q(v.accessories),g:Object.values(v.gems).reduce((a,o)=>a+Object.values(o).reduce((b,c)=>b+(+c||0),0),0)},L=jget('dv-box-log',[]).filter(r=>r.s!==2),T=(jget(TEAM,{}).dragons||[]).filter(d=>d.active!==false).map(d=>nk(d.name)),P=$('#page');
+ const D=v.dragons.map(d=>[NM.get(nk(d.name)),d.name]).sort((a,b)=>T.includes(nk(b[1]))-T.includes(nk(a[1]))),r=L[0],o=L[1],df=r&&o?r.d-o.d:0,w=week(),dup=(mods.guild?.api?.ok?.()?mods.guild.api.names():[]).filter(x=>T.includes(nk(x))),W=(p,n)=>`<button data-go="${p}">${I(VI[p])}${n}${AR}</button>`;
+ P.innerHTML=`<div><section class="hero">${JORM}<h2>${r?'잠식된 요르문간드 평균 피해':'잠식된 요르문간드'}</h2>${r?`<p class="big">${r.d.toLocaleString()}</p><p>${df?`지난번보다 <b>${Math.abs(df).toLocaleString()} ${df>0?'올랐어요':'내렸어요'}</b>`:'가장 최근 전투 결과예요'}</p>`:'<p class="say">가진 장비로<br>가장 센 팀을 찾아 드려요.</p>'}<div class="acts"><button class="b p" data-go="jorm/opt">최적화하기</button><button class="b" data-go="jorm/team">내 팀 보기</button></div></section>
+ ${dup.length?`<p class="warnl">${esc(dup.join(', '))}: 잠식된 요르문간드 팀과 길드전 공격팀에 함께 들어 있어요. 장비를 바꿔 끼울 때 확인해 주세요.</p>`:''}
+ <div class="cols"><section class="sur"><div class="hd"><h2>내 인벤토리</h2><button class="t" data-go="box/inv">열기</button></div>
+ <div class="shelf">${D.slice(0,11).map(([d,t])=>`<button ${d?`data-go="dex" data-arg="${d[0]}"`:'data-go="box/inv"'}><span>${d?art(d):''}</span>${esc(t)}</button>`).join('')}<button class="add" id="addd"><span>${I('<path d="M12 5v14M5 12h14"/>')}</span>용 추가</button></div>
+ <div class="stock">${[['젬',n.g],['장신구',n.a],['정령',n.s]].map(([a,b])=>`<div><small>${a}</small><b>${b.toLocaleString()}</b></div>`).join('')}</div></section>
+ <section class="sur"><div class="hd"><h2>길드전</h2><button class="t" data-go="war/week">버프 바꾸기</button></div><div class="buff">${w?`<small class="mute">이번 주 버프</small>${esc(w).split(' · ').map(z=>`<b>${z}</b>`).join('')}`:'<b>이번 주 버프에 맞는 3마리를 골라 드려요.</b>'}</div><div class="way">${W('war/atk','공격 세팅')+W('war/road','길뚫기')+W('war/three','3vs3')+W('box/spirit','정령 판별')}</div></section></div>
+ ${L.length>1?`<section class="sur" style="margin-top:16px"><h2>잠식된 요르문간드 전투 기록</h2><div class="log">${L.slice(0,6).map((r,i)=>{const p=L[i+1],d=p?r.d-p.d:0;return `<div><b>${r.d.toLocaleString()}</b><span class="${d>0?'ok':'bad'}">${d?(d>0?'+':'−')+Math.abs(d).toLocaleString():''}</span><span class="mute">${new Date(r.t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}</span></div>`;}).join('')}</div></section>`:''}</div>`;
+ $('#addd').onclick=()=>$('#find').focus();}
+const request=k=>F.doc('requests/'+me.uid).set({id,k,t:Date.now()});
+async function askFor(k,t,why){const d=$('#dlg');d.innerHTML=`<h2>${esc(t)}</h2><p class="mute">${esc(why)}</p><div class="acts"><button class="b" value="">닫기</button><button class="b p" value="1">권한 요청하기</button></div>`;d.onclick=async e=>{const b=e.target.closest('button');if(!b)return;d.close();if(b.value)try{await request(k);toast('요청을 보냈어요');}catch(x){toast(ERR(x));}};d.showModal();}
+function locked(x){const w=WHY[x.s];$('#page').innerHTML=`<div class="lock"><div><div class="pic"><span class="ic">${LOCK.replace(' class="lk"','')}</span></div><h1>${w[0]}</h1><p>${w[1]} 관리자가 허락한 계정에서 열려요.</p><div class="acts"><button class="b p" id="req">권한 요청하기</button><span id="reqm" class="mute" role="status"></span></div></div></div>`;
+ $('#req').onclick=async()=>{try{await request(x.lock);$('#req').disabled=true;$('#reqm').textContent='요청을 보냈어요. 허락되면 다시 들어왔을 때 열려요.';}catch(e){$('#reqm').textContent=ERR(e);}};}
+
+function settings(){settings0();const b=$('#pet1');if(b)b.onclick=()=>{DVPet.set(!DVPet.on());b.textContent=DVPet.on()?'쉬게 하기':'다시 부르기';};}
+function settings0(){if(!on){$('#page').innerHTML=`<div class="narrow"><h2>계정</h2><div class="row"><div>${me||!ready?'내 정보를 불러오는 중이에요…':'로그인하지 않았어요<div class="mute">로그인하면 용과 장비가 계정에 저장돼요.</div>'}</div>${ready&&!me?'<button class="b p s" data-login>로그인</button>':''}</div>
+  <h2>화면</h2><div class="row"><div>밝기</div><div class="acts"><button class="b s" data-th="light">밝게</button><button class="b s" data-th="dark">어둡게</button></div></div>
+  <div class="row"><div>용 도우미<div class="mute">처음 가는 화면을 설명해 주는 친구예요.</div></div><button class="b s" id="pet1">${DVPet.on()?'쉬게 하기':'다시 부르기'}</button></div>
+  <h2>도움말</h2><div class="row"><div>문의와 버그 제보<div class="mute">카카오톡 오픈채팅이 새 창으로 열려요.</div></div><button class="b s" id="qa">문의하기</button></div></div>`;
+  $('#qa').onclick=()=>window.open('https://open.kakao.com/o/sjgtEe4h','_blank','noopener,noreferrer');$('#page').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>theme(b.dataset.th));return;}
+ $('#page').innerHTML=`<div class="narrow">
+ <h2>계정</h2><div class="row"><div><b>${esc(id)}</b><div class="mute">${admin?'관리자':Object.keys(TIER).filter(open).map(k=>TIER[k]).join(', ')||'기본 계정'}</div></div><div class="acts"><button class="b s" id="pw">비밀번호 바꾸기</button><button class="b s" id="out">로그아웃</button></div></div>
+ <div class="row"><div>부계 설정<div class="mute">부계마다 길드전 용과 장비를 따로 저장하고 바꿔 가며 볼 수 있어요. 인벤토리는 본계와 연결돼요.</div></div><button class="b s" id="pf">부계 관리</button></div>
+ <h2>기록</h2><div class="row"><div>내 현황<div class="mute">최근 전투 결과와 기록, 내 용, 이번 주 버프를 모아 봐요.</div></div><button class="b s" data-go="my">보기</button></div>
+  <h2>화면</h2><div class="row"><div>밝기</div><div class="acts"><button class="b s" data-th="light">밝게</button><button class="b s" data-th="dark">어둡게</button></div></div>
+  <div class="row"><div>용 도우미<div class="mute">처음 가는 화면을 설명해 주는 친구예요.</div></div><button class="b s" id="pet1">${DVPet.on()?'쉬게 하기':'다시 부르기'}</button></div>
+ <h2>백업</h2><div class="row"><div>파일로 저장<div class="mute">인벤토리, 팀, 프리셋, 길드전 세팅이 파일 하나에 들어가요.</div></div><button class="b s" id="bk">파일 받기</button></div>
+ <div class="row"><div>파일에서 불러오기<div class="mute">예전 잠식된 요르문간드 사이트와 길드전 사이트에서 받은 백업도 읽어요.</div></div><button class="b s" id="rs">파일 고르기</button><input type="file" id="rf" accept=".json,.txt,application/json" hidden></div>
+ <div class="row"><div>화면별 저장 도구<div class="mute">백업 글 만들기, 처음 상태로 되돌리기 같은 세부 기능이에요.</div></div><div class="acts"><button class="b s" id="dj">잠식된 요르문간드</button><button class="b s" id="dg">길드전</button></div></div>
+ <h2>도움말</h2><div class="row"><div>잠식된 요르문간드 사용법<div class="mute">화면을 하나씩 짚어 가며 알려 드려요.</div></div><button class="b s" id="tr">보기</button></div>
+ <div class="row"><div>문의와 버그 제보<div class="mute">카카오톡 오픈채팅이 새 창으로 열려요.</div></div><button class="b s" id="qa">문의하기</button></div>
+ ${admin?'<h2>계정 권한</h2><div id="adm"><p class="mute">불러오는 중이에요…</p></div><h2>관리</h2><div class="row"><div>기능 코드 올리기<div class="mute">배포 폴더의 기능코드_올리기.json을 고르세요. 모든 계정에 바로 적용돼요.</div></div><button class="b s" id="mu">파일 고르기</button><input type="file" id="mf" accept=".json" hidden></div>':''}</div>`;
+ $('#out').onclick=async()=>{await cloudSave();if(localStorage.getItem('dv-dirty')&&!await ask('아직 계정에 저장하지 못한 내용이 있어요. 로그아웃하면 사라져요.','그래도 로그아웃'))return;try{await mods.guild?.api?.save();}catch{}await A.signOut();};
+ $('#pf').onclick=()=>raw('guild','u');$('#dj').onclick=()=>raw('jorm','data');$('#dg').onclick=()=>raw('guild','s');$('#pw').onclick=changePw;$('#qa').onclick=()=>window.open('https://open.kakao.com/o/sjgtEe4h','_blank','noopener,noreferrer');$('#tr').onclick=async()=>{await go('jorm/team');const M=mods.jorm;try{await until(()=>M.api);M.api.tour();}catch(e){toast(ERR(e));}};
+ $('#page').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>theme(b.dataset.th));
+ $('#bk').onclick=backup;$('#rs').onclick=()=>$('#rf').click();$('#rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await restore(await f.text());};if(admin){adminView();$('#mu').onclick=()=>$('#mf').click();$('#mf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await upMods(f);};}}
+async function upMods(f){try{const o=JSON.parse(await f.text());if(o.app!=='dv-modules')throw new Error('기능 코드 파일이 아니에요.');if(!await ask('이 파일로 잠식된 요르문간드, 길드전, 콜로세움 기능을 바꿀까요? 모든 계정에 바로 적용돼요.','올리기'))return;for(const [n,P] of Object.entries(o.m)){for(let i=0;i<P.length;i++){await F.doc(`modules/${n}/parts/${i}`).set({d:P[i]});toast(`올리는 중이에요 (${n} ${i+1}/${P.length})`);}await F.doc('modules/'+n).set({n:P.length,t:o.t});}toast('기능 코드를 올렸어요');}catch(e){toast(ERR(e));}}
+async function raw(m,t){$('#page').hidden=true;$('#frames').hidden=false;for(const k in mods){mods[k].el.hidden=k!==m;if(mods[k].wait)mods[k].wait.hidden=k!==m;}const M=await load(m);if(M.api){if(t)M.api.go(t);}else M.want=t;return M;}
+const until=async(f,ms=20000)=>{const t=Date.now();while(!f()){if(Date.now()-t>ms)throw new Error('불러오는 데 너무 오래 걸려요. 다시 해 주세요.');await new Promise(r=>setTimeout(r,120));}};
+function theme(t){localStorage.setItem('dv-theme',t);localStorage.setItem('midgard-theme',t);document.documentElement.dataset.theme=t;for(const m in mods)try{mods[m].el.contentDocument.documentElement.dataset.theme=t;}catch{}}
+function changePw(){const d=$('#dlg');d.innerHTML=`<form method="dialog"><h2 style="margin-top:0">비밀번호 바꾸기</h2><label class="fld">지금 비밀번호<input type="password" id="p0" autocomplete="current-password" required></label><label class="fld">새 비밀번호 (6자 이상)<input type="password" id="p1" autocomplete="new-password" minlength="6" required></label><p class="bad" id="pe" role="alert"></p><div class="acts"><button class="b" type="button" id="px">취소</button><button class="b p">바꾸기</button></div></form>`;d.showModal();$('#px').onclick=()=>d.close();d.querySelector('form').onsubmit=async e=>{e.preventDefault();try{await A.signInWithEmailAndPassword(me.email,$('#p0').value);await A.currentUser.updatePassword($('#p1').value);d.close();toast('비밀번호를 바꿨어요');}catch(x){$('#pe').textContent=ERR(x);}};}
+const guildDoc=async()=>{const G=mods.guild?.api;if(G?.ok())return JSON.parse(JSON.stringify(G.data()));const d=await F.doc('users/'+me.uid).get();try{return JSON.parse(d.data().s);}catch{return null;}};
+async function backup(){try{mods.jorm?.api?.flush();const o={app:'dv',v:1,t:Date.now(),box:JSON.parse(snap()),guild:await guildDoc()},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=`드빌-백업-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}catch(e){toast(ERR(e));}}
+async function restore(t){let o;try{o=JSON.parse(t);}catch{return toast('백업 파일이 아니거나 내용이 깨져 있어요.');}
+ try{const isG=o&&o.a&&o.a.inv;if(o&&o.app==='dv'){if(!await ask('이 파일의 내용으로 모두 바꿀까요? 지금 인벤토리와 팀, 길드전 세팅은 사라져요.','바꾸기'))return;if(o.guild){const M=await raw('guild');await until(()=>M.api&&M.api.ok());M.api.load(o.guild);await M.api.save();}{const pr=DVPet.rec();put(JSON.stringify(o.box||{}));DVPet.merge(pr);}if(mods.jorm){mods.jorm.el.remove();delete mods.jorm;}await cloudSave(true);location.hash='#home';location.reload();}
+  else if(isG){if(!await ask('예전 길드전 백업이에요. 길드전 세팅을 이 내용으로 바꾸고, 장비는 인벤토리와 합칠까요?','불러오기'))return;const M=await raw('guild','r');await until(()=>M.api&&M.api.ok());o.link=null;M.api.load(o);pull();await M.api.save();go('box/mine');toast('길드전 세팅을 불러왔어요');}
+  else{const M=await raw('jorm','team');await until(()=>M.api);if(await M.api.load(t)){pull();saveSoon();go('box/inv');}else go('set');}}
+ catch(e){toast(ERR(e));go('set');}}
+async function adminView(){const e=$('#adm');try{const [R,G]=await Promise.all([F.collection('requests').get(),F.collection('access').get()]),M=new Map();G.docs.forEach(d=>M.set(d.id,{...d.data()}));R.docs.forEach(d=>M.set(d.id,{...(M.get(d.id)||{}),id:d.data().id,req:d.data().k}));
+  e.innerHTML=`<div class="acts" style="margin-bottom:8px"><input id="aid" aria-label="아이디" placeholder="아이디로 찾기" ><button class="b" id="aadd">추가</button></div><p id="am" class="mute" role="status"></p>${[...M].sort((a,b)=>!!b[1].req-!!a[1].req).map(([u,x])=>`<div class="row" data-u="${u}" data-id="${esc(x.id)}"><div><b>${esc(x.id||u)}</b>${x.req?`<div class="mute">${esc(TIER[x.req]||'')} 권한을 요청했어요</div>`:''}</div><div class="acts">${Object.keys(TIER).map(k=>`<label class="sw"><input type="checkbox" data-k="${k}"${x[k]===true?' checked':''}>${TIER[k]}</label>`).join('')}</div></div>`).join('')||'<p class="mute">아직 요청한 계정이 없어요.</p>'}`;
+  e.onchange=async v=>{const i=v.target,k=i.dataset.k;if(!k)return;const r=i.closest('.row');i.disabled=true;try{await F.doc('access/'+r.dataset.u).set({id:r.dataset.id,[k]:i.checked,t:Date.now()},{merge:true});await F.doc('requests/'+r.dataset.u).delete();$('#am').textContent=`${r.dataset.id}: ${TIER[k]} ${i.checked?'허용':'해제'}`;}catch(x){i.checked=!i.checked;$('#am').textContent=ERR(x);}i.disabled=false;};
+  $('#aadd').onclick=async()=>{const n=$('#aid').value.trim().toLowerCase();try{const d=n?await F.doc('ids/'+n).get():null;if(!d||!d.exists)throw new Error('그런 아이디가 없어요.');await F.doc('access/'+d.data().uid).set({id:n,t:Date.now()},{merge:true});adminView();}catch(x){$('#am').textContent=ERR(x);}};
+ }catch(x){e.innerHTML=`<p class="bad">${esc(ERR(x))}</p>`;}}
+
+// ---- 용 이름 찾기 ----
+$('#find').oninput=e=>{const q=nk(e.target.value),o=$('#found');if(!q){o.hidden=true;return;}const v=getInv(),L=DEXN.filter(d=>nk(d[1]).includes(q)||d[4].split('/').some(a=>nk(a).includes(q))).sort((a,b)=>nk(a[1]).indexOf(q)-nk(b[1]).indexOf(q)).slice(0,8),team=new Set((jget(TEAM,{}).dragons||[]).filter(d=>d.active!==false).map(d=>nk(d.name)));
+ o.hidden=false;o.innerHTML=L.map(d=>`<div class="fr"><img src="${pic(d)}" alt=""><button data-go="dex" data-arg="${d[0]}" style="text-align:left"><b>${esc(d[1])}</b><small>${esc(d[2])}, ${esc(d[3])}${team.has(nk(d[1]))?', 팀에 있음':''}</small></button>${hasDragon(v,d)?'<small>인벤토리에 있음</small>':`<button class="b s" data-add="${d[0]}">추가</button>`}</div>`).join('')||'<p class="mute" style="padding:10px">찾는 용이 없어요.</p>';};
+$('#found').onclick=e=>{const b=e.target.closest('[data-add]');if(b){addDragon(DEXN.find(d=>String(d[0])===b.dataset.add));$('#find').dispatchEvent(new Event('input'));}};
+
+// ---- 로그인 ----
+const enc=s=>/^[a-z0-9_]+$/.test(s)?s:'x-'+[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const dec=l=>/^x-[0-9a-f]+$/.test(l)?new TextDecoder().decode(new Uint8Array(l.slice(2).match(/../g).map(h=>parseInt(h,16)))):l;
+const idOk=s=>/^[가-힣a-z0-9_]{2,20}$/.test(s)&&(/[가-힣]/.test(s)||s.length>=3)&&enc(s).length<=62;
+// 로그인과 가입은 모두 이 창 하나에서 한다. a: 로그인한 뒤 할 일 {p:갈 화면, fn:할 일, why:안내}
+let busy=false;
+function login(a,join=false,n=''){const d=$('#login');after=a;busy=false;
+ d.innerHTML=`<div class="art"><img class="bg" src="art/jorm.jpg" alt=""><img class="logo" src="logo.png" alt="MOL"></div><div class="in"><button class="x" type="button" id="lc" aria-label="닫기">${I('<path d="m6 6 12 12M18 6 6 18"/>')}</button>
+  <h2 id="lt">${join?'아이디 만들기':'로그인'}</h2><p class="mute">${esc(a.why||'용과 장비가 계정에 저장돼서 어느 기기에서나 이어서 쓸 수 있어요.')}</p>
+  <div class="seg"><button type="button" data-j="" aria-pressed="${!join}">로그인</button><button type="button" data-j="1" aria-pressed="${join}">처음이에요</button></div>
+  <form><label>아이디<input id="li" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20"></label><label>비밀번호${join?' (6자 이상)':''}<span class="pwf"><input id="lp" type="password" autocomplete="${join?'new':'current'}-password" minlength="6" required><button type="button" id="ls" aria-pressed="false">보기</button></span></label>
+  <p class="bad" id="le" role="alert"></p><button class="b p" id="lb">${join?'가입하고 시작하기':'로그인'}</button><p class="hint mute">${join?'비밀번호 찾기가 없어요. 잊지 않게 적어 두세요.':'예전 길드전 사이트 아이디로도 들어올 수 있어요.'}</p></form></div>`;
+ $('#li').value=n;if(!d.open)d.showModal();if(matchMedia('(hover:hover)').matches)$(n?'#lp':'#li').focus();
+ $('#lc').onclick=()=>{if(!busy)d.close();};d.oncancel=e=>{if(busy)e.preventDefault();};d.onclose=()=>{after=null;d.innerHTML='';};
+ d.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)login(a,!!b.dataset.j,$('#li').value);};
+ $('#ls').onclick=()=>{const p=$('#lp'),o=p.type==='password';p.type=o?'text':'password';$('#ls').textContent=o?'숨기기':'보기';$('#ls').setAttribute('aria-pressed',o);};
+ d.querySelector('form').onsubmit=async e=>{e.preventDefault();if(busy)return;const n=$('#li').value.trim().toLowerCase(),p=$('#lp').value,b=$('#lb');$('#le').textContent='';busy=true;b.disabled=true;b.textContent='확인하는 중이에요…';
+  try{if(join){if(!idOk(n))throw new Error('아이디는 한글, 영어 소문자, 숫자, _로 2~20자예요. 영어만 쓰면 3자 이상이에요.');const d=await F.doc('ids/'+n).get();if(d.exists)throw new Error('이미 있는 아이디예요.');pendId=n;await A.createUserWithEmailAndPassword(enc(n)+DOM,p);}
+   else{let m=enc(n)+DOM;try{const d=await F.doc('ids/'+n).get();if(d.exists)m=d.data().e;}catch{}await A.signInWithEmailAndPassword(m,p);}}
+  catch(x){pendId='';busy=false;const q=$('#le');if(q)q.textContent=ERR(x);b.disabled=false;b.textContent=join?'가입하고 시작하기':'로그인';}};}
+// 계정이 바뀌거나 로그아웃하면 앞 계정의 화면과 저장 내용을 모두 지운다
+function leave(){for(const m in mods){mods[m].el.remove();mods[m].wait?.remove();}mods={};clearTimeout(saveT);cloud={t:0,ok:false,h:''};grant={};admin=false;on=false;id='';after=null;bar('');}
+const again=()=>{if(!shown)return;if(cur==='home'){const y=$('#page').scrollTop;menu();home();$('#page').scrollTop=y;}else if(cur==='set')go('set');else menu();};
+async function start(u){const was=me;if(was&&(!u||u.uid!==was.uid))leave();me=u;
+ if(!u){ready=true;if(localStorage.getItem('dv-uid')){wipe();localStorage.removeItem('dv-uid');localStorage.removeItem('dv-dirty');}
+  if(was){go('home');toast('로그아웃했어요');}else{const a=after;after=null;again();if(a)gate(a);}return;}
+ try{const [d,g,a]=await Promise.all([F.doc('users/'+u.uid).get(),F.doc('access/'+u.uid).get().catch(()=>null),F.doc('admins/'+u.uid).get().catch(()=>null)]);id=d.exists&&d.data().id||pendId||dec(u.email.replace(DOM,''));pendId='';grant=g&&g.exists?g.data():{};admin=!!(a&&a.exists);
+  try{const r=F.doc('ids/'+id);if(!(await r.get()).exists)await r.set({uid:u.uid,e:u.email});}catch{}
+  const pu=localStorage.getItem('dv-uid'),pr=!pu||pu===u.uid?DVPet.rec():null;await cloudLoad();DVPet.merge(pr);}
+ catch(e){console.error(e);ready=true;fail='내 정보를 불러오지 못했어요. '+(e.code?ERR(e):'');busy=false;const d=$('#login');if(d.open)d.close();if(!shown)go('home');again();failBar();return;}
+ ready=on=true;busy=false;const a=after,d=$('#login'),pop=d.open;after=null;if(pop)d.close();for(const m of FREE)try{mods[m]?.api?.refresh?.();}catch(e){console.error(e);}
+ if(a?.p)await go(a.p,a.arg);else if(!shown)await go('home');else again();if(pop)toast(`${id}님, 반가워요`);a?.fn?.();}
+const curEl=()=>$('#frames').hidden?null:Object.values(mods).find(m=>!m.el.hidden)||null;
+const petHost={on:()=>on,known:()=>ready,toast,go,login:()=>login({}),
+ page:()=>!shown||cur==='home'&&cover?'':cur,locked:()=>!!find(cur)?.lock,loading:()=>{if($('#frames').hidden)return false;const m=curEl();return !m||!!m.wait||!m.el.contentDocument?.body;},frame:()=>curEl()?.el||null,
+ tabs:()=>Object.entries(MENU).flatMap(([k,v])=>v.t?v.t.filter(t=>t[0]).map(([n,L])=>({k:k+'/'+n,n,p:k+'/'+L[0][0]})):k==='home'?[]:[{k,n:v.n,p:k}]),tab:p=>{const x=p==='home'?null:find(p);return !x?'':x.s?(x.tab?x.k+'/'+x.tab:''):x.k;},
+ filled:()=>{const v=jget(INV,{}),any=o=>Object.values(o||{}).some(q=>q&&typeof q==='object'?any(q):+q>0);return ['dragons','accessories','spirits','pendants'].some(k=>(v[k]||[]).length)||any(v.gems)||any(v.potions)||+v.pendantConfig?.moonQty>0||+v.pendantConfig?.sunQty>0;},fought:()=>jget('dv-box-log',[]).length>0};
+(async()=>{if(!(DVC.hosts||[]).includes(location.hostname))return;if(!location.hash)history.replaceState(null,'','#home');$('#app').hidden=false;menu();DVPet.start(petHost);go(location.hash.slice(1));
+ try{if(LOCAL&&new URLSearchParams(location.search).has('test')){await js('/dev/mock.js');window.firebase=window.DVMock(window);}else{await js(DVC.sdk+'app-compat.js');await Promise.all([js(DVC.sdk+'auth-compat.js'),js(DVC.sdk+'firestore-compat.js')]);}
+ firebase.initializeApp(DVC.fb);A=firebase.auth();F=firebase.firestore();A.onAuthStateChanged(u=>{if(u&&me&&u.uid===me.uid){me=u;return;}start(u);});}catch(e){fail=ERR(e);if(!shown)go('home');failBar();}})();
+})();

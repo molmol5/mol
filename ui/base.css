@@ -1,0 +1,24 @@
+/*! 제작·권리자: 몰라모르겠다고. 허락 없는 복제·추출·재구현 금지. */
+/* 안쪽 화면 네 개가 함께 쓰는 색, 글자, 입력 칸 규칙 */
+:root{--h:335;--k:345;--bg0:oklch(.957 .017 var(--h));--cd:oklch(.995 .004 var(--h));--fd:oklch(.957 .017 var(--h));--in:oklch(.22 .032 var(--h));--sb:oklch(.43 .035 var(--h));--mt:oklch(.52 .035 var(--h));--ln:oklch(.915 .02 var(--h));--ky:oklch(.44 .148 var(--k));--ok-on:oklch(1 0 var(--k));--tn:oklch(.942 .034 var(--k));--gd:#0a7d53;--bd:#d5303e;--sh1:0 1px 2px #1c25380d,0 12px 32px #1c25380a;
+ --hb:#fff3db;--hc:#955800;--ab:#ffeaec;--ac:#c22b3c;--db:#e7efff;--dc:#2257c5;--arr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8390' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")}
+:root[data-theme=dark]{--bg0:oklch(.17 .024 var(--h));--cd:oklch(.225 .03 var(--h));--fd:oklch(.285 .036 var(--h));--in:oklch(.962 .008 var(--h));--sb:oklch(.84 .02 var(--h));--mt:oklch(.7 .026 var(--h));--ln:oklch(.31 .036 var(--h));--ky:oklch(.78 .125 var(--k));--ok-on:oklch(.2 .06 var(--k));--tn:oklch(.33 .08 var(--k));--gd:#55cf9d;--bd:#ff7d86;--sh1:none;--hb:#3b2f17;--hc:#ffc772;--ab:#41222a;--ac:#ff9aa6;--db:#1e2d4d;--dc:#94bcff}
+html,body{background:var(--bg0)!important}
+html{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mt) 45%,transparent) transparent!important}
+body,button,input,select,textarea,h1,h2,h3,h4{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif!important}
+body{color:var(--in)!important;letter-spacing:-.012em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{letter-spacing:-.03em!important;font-weight:700!important;color:var(--in)!important}
+input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea{border:0!important;border-radius:12px!important;background-color:var(--fd)!important;color:var(--in);box-shadow:none!important;outline-offset:0!important;transition:none!important}
+select{appearance:none!important;-webkit-appearance:none!important;background-image:var(--arr)!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:18px!important;padding-right:30px!important}
+select option{background:var(--cd);color:var(--in)}
+:is(input,select,textarea):focus{outline:2px solid var(--ky)!important}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ky)!important;outline-offset:2px!important}
+input::placeholder,textarea::placeholder{color:var(--mt);opacity:.85}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--ky)!important}
+/* 켜고 끄는 칸은 스위치로 */
+label:is(.inl,.inline-check,.chk)>input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;flex:none;order:9;margin:0 0 0 auto!important;width:46px!important;height:28px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:14px!important;background:color-mix(in srgb,var(--mt) 38%,var(--cd))!important;position:relative;cursor:pointer;transition:background .15s!important}
+label:is(.inl,.inline-check,.chk)>input[type=checkbox]::after{content:""!important;position:absolute;left:3px;top:3px;width:22px;height:22px;border:0!important;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transform:none;transition:transform .15s}
+label:is(.inl,.inline-check,.chk)>input[type=checkbox]:checked{background:var(--ky)!important}label:is(.inl,.inline-check,.chk)>input[type=checkbox]:checked::after{transform:translateX(18px)}
+.u-help{margin:0 0 14px!important;background:none!important;border:0!important;padding:0!important}.u-help>summary{display:inline-flex!important;align-items:center;min-height:36px;font-size:14.5px;font-weight:600;color:var(--ky);cursor:pointer;list-style:none}.u-help>summary::-webkit-details-marker{display:none}.u-help>summary:hover{text-decoration:underline;text-underline-offset:4px}.u-help[open]{padding:4px 0 10px!important}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important}}
+main::after{content:"made by molmol";display:block;grid-column:1/-1;order:99;text-align:center;color:var(--mt);font-size:14px;letter-spacing:.02em;padding:36px 0 0}
