@@ -5,7 +5,7 @@ const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),INV='midgard-bo
 const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,LOCK=I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>').replace('<svg','<svg class="lk"');
 // 메뉴: 큰 메뉴 > 탭 > 보기. 보기: [주소, 이름, 모듈, 모듈 안 탭, 잠금]. 이름 없는 탭은 메뉴에 안 보이고 다른 화면의 링크로만 간다
 const MENU={home:{n:'홈',i:I('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')},
- box:{n:'동굴',i:I('<path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM6 4h12l2 4H4zM10 12h4"/>'),t:[['용·장비 입력',[['inv','','jorm','inventory']]],['정령 판별',[['spirit','판별하기','spirit'],['sa','정령 분석','guild','sa'],['bb','길드전 버프별 비교','guild','b','bb',1]]],['내 스펙 요약',[['mine','','guild','r']]]]},
+ box:{n:'동굴',i:I('<path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM6 4h12l2 4H4zM10 12h4"/>'),t:[['용·장비 입력',[['inv','','jorm','inventory']]],['정령 판별',[['spirit','판별하기','spirit'],['sa','길드전 정령 분석','guild','sa'],['bb','길드전 버프별 비교','guild','b','bb',1]]],['내 스펙 요약',[['mine','','guild','r']]]]},
  jorm:{n:'잠식된 요르문간드',i:I('<path d="M10.2 14 3.4 14.2 2.4 12.2 3.8 10.2 9 8.2C11.6 4.8 15.6 3 21 2.6c-3 1.6-5 3.4-6 6l5.6.6-4.2 3 4 2.8-3.8.8c.8 1.6 1 3.4.8 5.4"/><path d="M10.2 14 4.8 17l1.6 1.8 4.6-1c.6 1 .6 2.2 0 3.4"/><path d="m9.4 11 2 .5"/>'),t:[['내 팀',[['team','','jorm','team']]],['최적화',[['opt','','jorm','optimize']]],['전투 시뮬레이션',[['battle','','jorm','battle']]],['고점으로',[['growth','다음에 키울 것','jorm','growth','jorm'],['peak','고점 찾기','jorm','spiritHigh','jorm']]]]},
  war:{n:'길드전',i:I('<path d="m5 4 14 14M19 4 5 18M4 15l5 5M20 15l-5 5"/>'),t:[['공격 세팅',[['atk','','guild','a']]],['길뚫기',[['road','','guild','p']]],['모의전투',[['three','','guild','x']]],['길드',[['gm','길드원','guild','gm'],['gdr','길드 드래곤','guild','g','guild']]],['',[['week','','guild','w']]]]},
  colo:{n:'콜로세움',i:I('<path d="M3 9c0-2.2 4-4 9-4s9 1.8 9 4-4 4-9 4-9-1.8-9-4z"/><path d="M3 9v7c0 2.2 4 4 9 4s9-1.8 9-4V9M8 13v6.500M12 13.500V20M16 13v6.5"/>'),t:[['솔로',[['solo','','colo','solo','colo']]],['태그',[['tag','','colo','tag','colo']]],['토너먼트',[['tour','','colo','tour','colo']]]]},
@@ -67,6 +67,8 @@ window.DVHost={
  tab(m,t){if(!mods[m]||mods[m].el.hidden||mods[m].want||$('#frames').hidden)return;const x=Object.values(VIEWS).find(v=>v.m===m&&v.t===t);if(!x||x.p===cur||(x.need&&!open(x.need)))return;cur=x.p;try{history.replaceState(null,'','#'+cur);}catch{}menu();},
  squad(){if(me&&(cur.startsWith('jorm/')||cur==='box/inv'))menu();},
  lock(){toast('잠긴 기능이에요');},
+ // 길드전 정령 분석에서 넣은 사진을 정령 판별 화면의 읽기 기능으로 읽는다
+ async readSpirit(f){const had=!!mods.spirit,M=await load('spirit');if(!had){M.el.hidden=true;if(M.wait)M.wait.hidden=true;}await until(()=>M.el.contentWindow?.SpiritShot);return M.el.contentWindow.SpiritShot.readFile(f);},
  // 길드에 막 가입했을 때: 도우미가 닉네임 칸을 짚어 준다
  joined(){DVPet.play('tell',{k:'join',p:'box/mine'});},admin:()=>admin,
  spiritCount(s){const k=x=>JSON.stringify([x.slots.map(q=>[q.stat,q.mode]),x.bonus]);return getInv().spirits.filter(x=>k(x)===k(s)).reduce((a,x)=>a+(+x.qty||0),0);},
