@@ -7,7 +7,7 @@ const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const MENU={home:{n:'홈',i:I('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')},
  box:{n:'인벤토리',i:I('<path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM6 4h12l2 4H4zM10 12h4"/>'),t:[['용·장비',[['inv','','jorm','inventory']]],['정령 판별',[['spirit','','spirit']]],['용 능력치',[['mine','','guild','r']]]]},
  jorm:{n:'잠식된 요르문간드',i:I('<path d="M10.2 14 3.4 14.2 2.4 12.2 3.8 10.2 9 8.2C11.6 4.8 15.6 3 21 2.6c-3 1.6-5 3.4-6 6l5.6.6-4.2 3 4 2.8-3.8.8c.8 1.6 1 3.4.8 5.4"/><path d="M10.2 14 4.8 17l1.6 1.8 4.6-1c.6 1 .6 2.2 0 3.4"/><path d="m9.4 11 2 .5"/>'),t:[['내 팀',[['team','','jorm','team']]],['최적화',[['opt','','jorm','optimize']]],['전투 결과',[['battle','','jorm','battle']]],['더 강해지기',[['growth','다음에 키울 것','jorm','growth','jorm'],['peak','고점 찾기','jorm','spiritHigh','jorm']]]]},
- war:{n:'길드전',i:I('<path d="m5 4 14 14M19 4 5 18M4 15l5 5M20 15l-5 5"/>'),t:[['공격 세팅',[['atk','내 3마리','guild','a'],['bb','버프별 비교','guild','b'],['sa','정령 분석','guild','sa']]],['길뚫기',[['road','','guild','p']]],['3vs3',[['three','','guild','x']]],['길드',[['gm','길드원','guild','gm'],['gdr','길드 드래곤','guild','g','guild']]],['',[['week','','guild','w']]]]},
+ war:{n:'길드전',i:I('<path d="m5 4 14 14M19 4 5 18M4 15l5 5M20 15l-5 5"/>'),t:[['공격 세팅',[['atk','내 3마리','guild','a'],['bb','버프별 비교','guild','b'],['sa','정령 분석','guild','sa']]],['길뚫기',[['road','','guild','p']]],['모의전투',[['three','','guild','x']]],['길드',[['gm','길드원','guild','gm'],['gdr','길드 드래곤','guild','g','guild']]],['',[['week','','guild','w']]]]},
  colo:{n:'콜로세움',i:I('<path d="M3 9c0-2.2 4-4 9-4s9 1.8 9 4-4 4-9 4-9-1.8-9-4z"/><path d="M3 9v7c0 2.2 4 4 9 4s9-1.8 9-4V9M8 13v6.500M12 13.500V20M16 13v6.5"/>'),t:[['솔로',[['solo','','colo','solo']]],['태그',[['tag','','colo','tag']]],['토너먼트',[['tour','','colo','tour']]]]},
  dex:{n:'도감',i:I('<path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a1 1 0 0 0 1 1h13v-3"/>'),m:'dex'}};
 const VI={'home':'<path d="M4 11.2 12 4.5l8 6.7V19a1.2 1.2 0 0 1-1.2 1.2H15V14H9v6.2H5.2A1.2 1.2 0 0 1 4 19z"/>',
@@ -95,9 +95,21 @@ async function load(m){if(mods[m])return mods[m];const el=document.createElement
  try{const T=document.documentElement.dataset.theme;if(m==='jorm')localStorage.setItem('midgard-theme',T);if(m==='jorm'&&!localStorage.getItem('midgard-tour-v1'))localStorage.setItem('midgard-tour-v1','1');
   const h=m==='jorm'||m==='guild'||m==='colo'?await code(m):await (await fetch(`m/${m}.html`,{cache:'no-cache'})).text(),base=new URL(m==='dex'||m==='spirit'?'m/':'./',location.href).href;
   el.srcdoc=h.replace(/<head>/i,`<head><base href="${base}">`).replace(/<\/head>/i,`${FONT}${UI(m)}<script>document.documentElement.dataset.theme=${JSON.stringify(T)};document.documentElement.style.cssText='--h:${hue()[0]};--k:${hue()[1]}'<\/script></head>`);
-  el.onload=()=>{try{window.DVGuard(el.contentWindow);el.contentDocument.documentElement.dataset.theme=document.documentElement.dataset.theme;tone(el.contentDocument);}catch{}if(m==='spirit'||m==='dex'){x.api=el.contentWindow.__mod||{go(){}};w.remove();x.wait=null;if(x.want&&m==='dex'){x.api.open(x.want);x.want=null;}}};
+  el.onload=()=>{try{window.DVGuard(el.contentWindow);el.contentDocument.documentElement.dataset.theme=document.documentElement.dataset.theme;tone(el.contentDocument);foldOn(el.contentDocument);}catch{}if(m==='spirit'||m==='dex'){x.api=el.contentWindow.__mod||{go(){}};w.remove();x.wait=null;if(x.want&&m==='dex'){x.api.open(x.want);x.want=null;}}};
  }catch(e){w.innerHTML=`<div><p>${esc(ERR(e))}</p><p><button class="b" style="margin-top:12px">다시 불러오기</button></p></div>`;w.querySelector('button').onclick=()=>{el.remove();w.remove();delete mods[m];go(cur);};}
  return x;}
+
+// ---- 제목 접기: 내용을 내리면 위의 사진 제목(휴대폰은 맨 위 줄까지)이 위로 접히고, 맨 위로 돌아오면 다시 펴진다 ----
+let folded=false,foldT=0,part=null;const SOFT=matchMedia('(prefers-reduced-motion:reduce)');
+function fold(v){if(v===folded||v&&(cur==='home'||$('#head').hidden&&innerWidth>860))return;const st=$('#stage'),sd=$('#side'),h=$('#head'),ph=innerWidth<=860,A=$('#page').hidden?$('#frames'):$('#page'),y0=A.getBoundingClientRect().top;
+ const a=ph?sd.offsetHeight:0,c=getComputedStyle(h),b=h.hidden?0:h.offsetHeight+(parseFloat(c.marginBottom)||0);folded=v;foldT=Date.now()+320;$('#app').classList.toggle('fold',v);
+ if(v){h.style.marginTop=-b+'px';sd.style.marginTop=ph?-a+'px':'';}else{h.style.marginTop='';sd.style.marginTop='';}
+ const d=y0-A.getBoundingClientRect().top;if(SOFT.matches||!d)return;const o={duration:240,easing:'cubic-bezier(.3,.7,.2,1)'};st.style.overflow='visible';const n=st.animate([{transform:`translateY(${d}px)`},{transform:'none'}],o);n.onfinish=n.oncancel=()=>{st.style.overflow='';};if(ph)sd.animate([{top:(v?a:-a)+'px'},{top:'0px'}],o);}
+const scroller=()=>{if(!$('#page').hidden)return $('#page');const x=Object.values(mods).find(m=>!m.el.hidden);try{return x.el.contentDocument.scrollingElement;}catch{return null;}};
+function foldBy(e){if(!e||Date.now()<foldT)return;const y=e.scrollTop,room=e.scrollHeight-e.clientHeight;if(!folded&&y>28&&room>($('#head').offsetHeight||0)+(innerWidth<=860?58:0)+90)fold(true);else if(folded&&y<=4)fold(false);}
+function foldOn(d){let last=0;d.addEventListener('scroll',e=>{const t=e.target===d?d.scrollingElement||d.documentElement:e.target;if(t!==scroller()){const v=d.defaultView;if(!t.clientHeight||t.clientWidth<v.innerWidth*.45||t.clientHeight<v.innerHeight*.45)return;part=t;}else part=null;foldBy(t);clearTimeout(last);last=setTimeout(()=>foldBy(t),340);},{passive:true,capture:true});}
+function foldSet(){foldT=0;part=null;const e=scroller();if(cur==='home'||!e||e.scrollTop<=4)fold(false);else foldBy(e);}
+const toTop=()=>{const e=part&&part.isConnected?part:scroller();if(e)e.scrollTo({top:0,behavior:SOFT.matches?'auto':'smooth'});};
 
 // ---- 화면 이동 ----
 const find=p=>{const [k,s]=p.split('/'),M=MENU[k];if(!M)return null;if(!M.t)return {p:k,k,m:M.m};const v=VIEWS[p]||VIEWS[k+'/'+M.t[0][1][0][0]];return {...v,lock:v.need&&!open(v.need)?v.need:''};};
@@ -118,7 +130,7 @@ function menu(){$('#app').classList.toggle('land',cur==='home');$('#app').classL
  if(cur==='box/inv')c+='<button class="go" data-go="box/spirit">정령 판별하기</button>';
  if(sq)c+=`<div class="seg" role="group" aria-label="편성">${[1,2].map(n=>`<button data-sq="${n}" aria-pressed="${n===sq}">${n}군${n===2&&!open('jorm')?LOCK:''}</button>`).join('')}</div>`;
  e.innerHTML=`<div class="tabs" role="tablist">${tabs}</div><h1>${x.s==='week'?'이번 주 버프':x.tab}</h1>${seg}${c?`<div class="ctx">${c}</div>`:''}`;const a=e.querySelector('[aria-selected=true]');if(a&&a.offsetParent)a.parentNode.scrollLeft=a.offsetLeft-60;}
-addEventListener('resize',()=>{if(shown)menu();});
+foldOn(document);addEventListener('resize',()=>{if(shown){if(folded){folded=false;$('#app').classList.remove('fold');$('#head').style.marginTop=$('#side').style.marginTop='';setTimeout(foldSet,60);}menu();}});
 // 로그인 없이 쓰는 화면은 홈, 도감, 정령 판별, 설정(밝기와 문의)뿐이다. 나머지는 로그인 창을 띄우고, 로그인하면 가려던 곳으로 바로 보낸다
 const FREE=['dex','spirit'];
 function gate(a){if(on)return true;
@@ -129,13 +141,13 @@ const failBar=()=>bar(esc(fail),[['다시 불러오기',()=>location.reload()]])
 async function go(p,arg){let x=find(p);if(p!=='set'&&p!=='home'&&p!=='my'&&!x){p='home';x=null;}if(p==='home')x=null;
  if(x&&x.s&&!p.includes('/'))x=find(jget('dv-last-'+x.k,'')||x.p);
  if((x&&!FREE.includes(x.m)||p==='my')&&!gate({p:x?x.p:p,arg,why:`로그인하면 ${eul(p==='my'?'내 현황':x.k==='box'?'인벤토리':MENU[x.k].n)} 바로 쓸 수 있어요.`}))return;shown=true;
- if(x){p=x.p;if(x.s&&x.s!=='week'){jset('dv-last-'+x.k,p);if(x.sib.length>1)jset('dv-view-'+x.k+x.tab,x.s);}}cur=p;if(p!=='home'){cover=false;try{localStorage.setItem('dv-seen','1');}catch{}}menu();setTimeout(()=>DVPet.sync());try{if(location.hash!=='#'+p)history.pushState(null,'','#'+p);}catch{}
+ if(x){p=x.p;if(x.s&&x.s!=='week'){jset('dv-last-'+x.k,p);if(x.sib.length>1)jset('dv-view-'+x.k+x.tab,x.s);}}cur=p;if(p!=='home'){cover=false;try{localStorage.setItem('dv-seen','1');}catch{}}fold(false);menu();setTimeout(()=>DVPet.sync());setTimeout(foldSet,420);try{if(location.hash!=='#'+p)history.pushState(null,'','#'+p);}catch{}
  const native=!x||x.lock;$('#page').hidden=!native;$('#frames').hidden=!!native;if(native){$('#page').scrollTop=0;if(x&&x.lock)locked();else p==='set'?settings():p==='my'?mine():home();return;}jset('dv-last-page',p);
  for(const m in mods){mods[m].el.hidden=m!==x.m;if(mods[m].wait)mods[m].wait.hidden=m!==x.m;}
  tone(mods[x.m]?.el.contentDocument);const M=await load(x.m);if(cur!==p)return;if(x.m==='dex'){if(M.api){M.api.refresh();if(arg)M.api.open(arg);}else M.want=arg;return;}
  if(x.m==='guild')pull();if(x.m==='colo')mods.guild&&pull();if(M.api){if(x.t)M.api.go(x.t);}else M.want=x.t;}
 addEventListener('popstate',()=>go(location.hash.slice(1)||'home'));
-document.addEventListener('click',e=>{const s=e.target.closest('[data-sq]');if(s){if(s.dataset.sq==='2'&&!open('jorm'))return toast('잠긴 기능이에요');mods.jorm.api.squad(+s.dataset.sq);return menu();}if(e.target.closest('[data-login]'))return login({});const b=e.target.closest('[data-go]');if(b){if(b.dataset.go==='home'&&cur==='home'&&shown)setCover(true);else go(b.dataset.go,b.dataset.arg);$('#found').hidden=true;$('#find').value='';}else if(!e.target.closest('.find'))$('#found').hidden=true;});
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sq]');if(s){if(s.dataset.sq==='2'&&!open('jorm'))return toast('잠긴 기능이에요');mods.jorm.api.squad(+s.dataset.sq);return menu();}if(e.target.closest('[data-login]'))return login({});const b=e.target.closest('[data-go]');if(b){if(b.dataset.go==='home'&&cur==='home'&&shown)setCover(true);else if(shown&&b.dataset.go!=='home'&&(b.dataset.go===cur||b.getAttribute('aria-current')))toTop();else go(b.dataset.go,b.dataset.arg);$('#found').hidden=true;$('#find').value='';}else if(!e.target.closest('.find'))$('#found').hidden=true;});
 
 const pic=d=>'m/'+d[5],art=d=>`<img src="m/img/${d[0]}/adult.webp" data-s="${pic(d)}" alt="" loading="lazy">`,JORM='';
 document.addEventListener('error',e=>{const i=e.target;if(i.dataset&&i.dataset.s){i.src=i.dataset.s;delete i.dataset.s;}},true);
@@ -163,7 +175,7 @@ function mine(){const v=getInv(),q=L=>L.reduce((a,x)=>a+(+x.qty||0),0),n={s:q(v.
  <div class="cols"><section class="sur"><div class="hd"><h2>내 인벤토리</h2><button class="t" data-go="box/inv">열기</button></div>
  <div class="shelf">${D.slice(0,11).map(([d,t])=>`<button ${d?`data-go="dex" data-arg="${d[0]}"`:'data-go="box/inv"'}><span>${d?art(d):''}</span>${esc(t)}</button>`).join('')}<button class="add" id="addd"><span>${I('<path d="M12 5v14M5 12h14"/>')}</span>용 추가</button></div>
  <div class="stock">${[['젬',n.g],['장신구',n.a],['정령',n.s]].map(([a,b])=>`<div><small>${a}</small><b>${b.toLocaleString()}</b></div>`).join('')}</div></section>
- <section class="sur"><div class="hd"><h2>길드전</h2><button class="t" data-go="war/week">버프 바꾸기</button></div><div class="buff">${w?`<small class="mute">이번 주 버프</small>${esc(w).split(' · ').map(z=>`<b>${z}</b>`).join('')}`:'<b>이번 주 버프에 맞는 3마리를 골라 드려요.</b>'}</div><div class="way">${W('war/atk','공격 세팅')+W('war/road','길뚫기')+W('war/three','3vs3')+W('box/spirit','정령 판별')}</div></section></div>
+ <section class="sur"><div class="hd"><h2>길드전</h2><button class="t" data-go="war/week">버프 바꾸기</button></div><div class="buff">${w?`<small class="mute">이번 주 버프</small>${esc(w).split(' · ').map(z=>`<b>${z}</b>`).join('')}`:'<b>이번 주 버프에 맞는 3마리를 골라 드려요.</b>'}</div><div class="way">${W('war/atk','공격 세팅')+W('war/road','길뚫기')+W('war/three','모의전투')+W('box/spirit','정령 판별')}</div></section></div>
  ${L.length>1?`<section class="sur" style="margin-top:16px"><h2>잠식된 요르문간드 전투 기록</h2><div class="log">${L.slice(0,6).map((r,i)=>{const p=L[i+1],d=p?r.d-p.d:0;return `<div><b>${r.d.toLocaleString()}</b><span class="${d>0?'ok':'bad'}">${d?(d>0?'+':'−')+Math.abs(d).toLocaleString():''}</span><span class="mute">${new Date(r.t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}</span></div>`;}).join('')}</div></section>`:''}</div>`;
  $('#addd').onclick=()=>$('#find').focus();}
 function locked(){$('#page').innerHTML=`<div class="lock"><div><div class="pic"><span class="ic">${LOCK.replace(' class="lk"','')}</span></div><h1>잠긴 기능이에요</h1></div></div>`;}

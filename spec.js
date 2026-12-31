@@ -23,9 +23,9 @@
   };
   const spKey = (x, own) => slots(x.slots).map(q => q.stat + q.mode).join() + bonus(x.bonus) + '|' + (own ? '=' + nameKey(own) : (x.boundType || 'any') + elToSim(x.boundElement && !/^(light|dark|neutral)$/.test(x.boundElement) ? x.boundElement : x.boundElement === 'light' ? '빛' : x.boundElement === 'dark' ? '어둠' : x.boundElement === 'neutral' ? '불' : 'any'));
 
-  const pick = o => JSON.stringify(o);
+  const pick = o => JSON.stringify(o), GR = ['9.0', '8.0', '7.0'];
   const simHash = inv => pick([LV.map(l => ['hp', 'atk', 'def'].map(k => N(inv.gems[k][l]))), inv.potions, inv.pendantConfig, inv.accessories, inv.spirits, inv.pendants, inv.dragons]);
-  const guildHash = g => pick([g.inv.gems, g.inv.pot, g.inv.pdM, g.inv.pdS, g.inv.pdAuto, g.inv.acc, g.inv.sp, g.inv.pdC, g.roster.map(r => [r.id, r.name, r.el, r.type, r.sp])]);
+  const guildHash = g => pick([g.inv.gems, g.inv.pot, g.inv.pdM, g.inv.pdS, g.inv.pdAuto, g.inv.acc, g.inv.sp, g.inv.pdC, g.roster.map(r => [r.id, r.name, r.el, r.type, r.sp].concat(GR.includes(r.grade) && r.grade !== '9.0' ? [r.grade] : []))]);
   const small = s => { let h = 2166136261, i = 0; for (; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + s.length.toString(36); };
 
   // 한 종류의 목록을 맞춘다. dir: 'g'(인벤토리가 최신) 's'(길드전이 최신) 'm'(둘 다 살려 합침)
@@ -65,11 +65,12 @@
     const sd = new Map(), gd = new Map(); inv.dragons.forEach(d => { const k = canon(d.name); if (k && !sd.has(k)) sd.set(k, d); }); g.roster.forEach(r => { const k = canon(r.name); if (k && !gd.has(k)) gd.set(k, r); });
     for (const [k, r] of [...gd]) if (!sd.has(k)) {
       if (dir === 'g' && wasD.has(k) && !(g.dr || []).some(d => String(d.rid) === String(r.id))) { g.roster.splice(g.roster.indexOf(r), 1); gd.delete(k); }
-      else { const d = { id: nSid(), name: r.name, type: r.type + '형', element: elToSim(r.el), qty: 1 }; if (r.type === '공각') d.type = '공각'; if (d.element === 'any') d.element = 'neutral'; inv.dragons.push(d); sd.set(k, d); }
-    } else if (dir === 's') { const d = sd.get(k); d.type = r.type === '공각' ? '공각' : r.type + '형'; const e = elToSim(r.el); d.element = e === 'any' ? 'neutral' : e; }
+      else { const d = { id: nSid(), name: r.name, type: r.type + '형', element: elToSim(r.el), qty: 1 }; if (GR.includes(r.grade)) d.grade = r.grade; if (r.type === '공각') d.type = '공각'; if (d.element === 'any') d.element = 'neutral'; inv.dragons.push(d); sd.set(k, d); }
+    } else if (dir === 's') { const d = sd.get(k); d.type = r.type === '공각' ? '공각' : r.type + '형'; const e = elToSim(r.el); d.element = e === 'any' ? 'neutral' : e; if (GR.includes(r.grade)) d.grade = r.grade; }
+      else { const d = sd.get(k); if (!GR.includes(r.grade)) continue; if (!GR.includes(d.grade)) d.grade = r.grade; else if (d.grade !== r.grade) { r.grade = d.grade; const b = g.base && g.base(r.type, r.grade); if (b) r.b = b.slice(); } }
     for (const [k, d] of [...sd]) if (!gd.has(k)) {
       if (dir === 's' && wasD.has(k)) { inv.dragons.splice(inv.dragons.indexOf(d), 1); sd.delete(k); }
-      else { const x = dex && dex(d.name), t = x ? x.type : String(d.type).replace(/형$/, ''); const r = { id: nGid(), name: x ? x.name : d.name, el: x ? x.el : d.element === 'light' ? '빛' : d.element === 'dark' ? '어둠' : '불', type: t, grade: x && x.grade || '9.0', b: (x && x.base || g.base && g.base(t) || [0, 0, 0]).slice(), ex: [0, 0, 0, 0, 0], sp: [], use: true }; g.roster.push(r); gd.set(k, r); }
+      else { const x = dex && dex(d.name), t = x ? x.type : String(d.type).replace(/형$/, ''); const r = { id: nGid(), name: x ? x.name : d.name, el: x ? x.el : d.element === 'light' ? '빛' : d.element === 'dark' ? '어둠' : '불', type: t, grade: x && x.grade === '진각' ? x.grade : GR.includes(d.grade) ? d.grade : '9.0', b: (GR.includes(d.grade) && !(x && x.grade === '진각') && g.base && g.base(t, d.grade) || x && x.base || g.base && g.base(t) || [0, 0, 0]).slice(), ex: [0, 0, 0, 0, 0], sp: [], use: true }; g.roster.push(r); gd.set(k, r); }
     }
 
     // 정령: 용 이름 귀속은 그 용의 전용 정령으로, 나머지는 예비 정령으로
