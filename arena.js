@@ -1,0 +1,120 @@
+/*! 제작·권리자: 몰라모르겠다고. 허락 없는 복제·추출·재구현 금지. */
+// 아레나: 도우미끼리 겨루고 점수로 티어와 랭킹을 정한다. app.js가 DVArena.view(칸, H)로 연다
+// 상대는 실제로 접속해 있지 않아도 된다. 서버에 올라온 상대 도우미의 스탯으로 이 기기에서 전투를 치른다
+window.DVArena=(()=>{'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pickOne=L=>L[Math.random()*L.length|0],RM=matchMedia('(prefers-reduced-motion:reduce)');
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);if(c>=0xac00&&c<=0xd7a3)return w+((c-0xac00)%28?a:b);if(/[013678lmnr]$/i.test(w))return w+a;return w+b;};
+
+// ---- 티어 ----
+// [이름, 필요한 점수, 밝은 색, 어두운 색]. 그랜드마스터와 챌린저는 마스터 안의 순위로 정한다
+const TIER=[['아이언',0,'#a9a4ad','#5d5863'],['브론즈',100,'#e0a06c','#8a4b24'],['실버',250,'#e6ebf2','#8895a8'],['골드',450,'#ffe08a','#c68a17'],['플래티넘',700,'#a4f0e4','#2a9b93'],['에메랄드',1000,'#8df0b0','#16864f'],['다이아몬드',1350,'#b9dcff','#3f74e0'],['마스터',1750,'#e6b4ff','#8a35cf'],['그랜드마스터',0,'#ffb0a3','#cf2f3c'],['챌린저',0,'#fff3b8','#2f8fe6']],TOP=TIER[7][1],DAY=10,UPS=6,DOWN=TIER[5][1];
+const base=p=>{let i=0;while(i<7&&p>=TIER[i+1][1])i++;return i;};
+const cut=M=>{const g=Math.ceil(M*.25);return [Math.ceil(g*.1),g];};
+function tier(p,rank,M){const i=base(p);if(i<7||!rank)return i;const [c,g]=cut(M);return rank<=c?9:rank<=g?8:7;}
+let gid=0;
+function mark(i,z=40){const [n,,a,b]=TIER[i],k='tm'+gid++,W=i>=3?`<path d="M17 30C9 28 4 21 3 12c6 3 11 4 16 9zM47 30c8-2 13-9 14-18-6 3-11 4-16 9z" fill="url(#${k})" stroke="#2a1530" stroke-width="2" stroke-linejoin="round"/>`:'',W2=i>=5?`<path d="M18 40c-7 0-11-4-13-10 5 2 9 2 13 4zM46 40c7 0 11-4 13-10-5 2-9 2-13 4z" fill="${b}" stroke="#2a1530" stroke-width="2" stroke-linejoin="round"/>`:'',C=i>=7?`<path d="m21 13-3-10 8 5 6-7 6 7 8-5-3 10z" fill="${i===9?'#ffd23f':i===8?'#ffc56b':'#ffe08a'}" stroke="#2a1530" stroke-width="2" stroke-linejoin="round"/>`:'';
+ return `<svg class="tm" width="${z}" height="${z}" viewBox="0 0 64 64" role="img" aria-label="${n}"><defs><linearGradient id="${k}" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${W}${W2}<path d="M32 12 49 20v15c0 11-7 19-17 25C22 54 15 46 15 35V20z" fill="url(#${k})" stroke="#2a1530" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 12v48C22 54 15 46 15 35V20z" fill="#fff" opacity=".2"/><path d="m32 23 9 11-9 14-9-14z" fill="#fff" opacity=".92"/><path d="m32 23 9 11H23z" fill="${b}" opacity=".45"/>${C}</svg>`;}
+
+// ---- 전투 계산 ----
+// 친할수록 피하기, 치명타, 버티기, 강력한 일격이 잘 나온다. 버티기와 강력한 일격은 한 판에 한 번씩
+const DODGE=[.03,.04,.05,.06,.075],CRIT=[.05,.065,.08,.1,.12],HOLD=[.06,.11,.17,.24,.32],BLOW=[.008,.014,.021,.029,.038],BASE=120;
+function duel(A,B){const N=(BASE*2+A.h+B.h)*.27,F=[A,B].map(f=>({m:(BASE+f.h)*4,v:(BASE+f.h)*4,a:N*(BASE+f.a),g:1/(BASE+f.d),b:clamp(f.b|0,0,4),held:false,fury:false,blow:false})),L=[];let t=Math.random()<.5?0:1;
+ for(let n=0;n<60;n++){const f=F[t],o=F[1-t],e={by:t},W=!f.blow&&Math.random()<BLOW[f.b];if(W){f.blow=true;e.blow=1;}if(!W&&Math.random()<DODGE[o.b]&&!f.fury)e.miss=1;else{const c=!W&&(f.fury||Math.random()<CRIT[f.b]);f.fury=false;let d=Math.max(1,Math.round(f.a*o.g*rnd(.72,1.28)*(n?1:.6)*(W?2.1:c?1.6:1)*(1+Math.max(0,n-16)*.08)));if(c)e.crit=1;if(d>=o.v&&!o.held&&Math.random()<HOLD[o.b]){d=o.v-1;o.held=o.fury=true;e.hold=1;}o.v=Math.max(0,o.v-d);e.d=d;}e.v=[F[0].v,F[1].v];L.push(e);if(!o.v)return {L,win:t===0,max:[F[0].m,F[1].m]};t=1-t;}
+ return {L,win:F[0].v/F[0].m>=F[1].v/F[1].m,max:[F[0].m,F[1].m]};}
+// 이기고 질 때 오르내리는 점수: 상대와의 점수 차이로만 정한다. 점수가 높은 상대를 이기면 많이 오르고, 낮은 상대에게 지면 많이 떨어진다
+// 높은 티어일수록 져서 떨어지는 폭이 조금 커지고, 점수가 한참 낮은 상대는 이겨도 거의 오르지 않는다
+function gain(me,o){const q=o.p-me.p;return {w:Math.round(20+clamp(q/12,-19,12)),l:Math.min(me.p,Math.round(12+clamp(me.p/1750,0,1)*6-clamp(q/15,-8,8)))};}
+
+// ---- 서버 기록 ----
+let H,S=null,el=null;
+const dayNo=()=>Math.floor((Date.now()+324e5)/864e5),col=()=>H.F.collection('arena'),mineRef=()=>H.F.doc('arena/'+H.uid()),used=m=>m&&m.q===dayNo()?m.m:0,leftN=()=>Math.max(0,DAY-used(S.me));
+function look(){const r=DVPet.rec1(),t=DVPet.stat(r),w=DVPet.worn();return {n:DVPet.named(),k:r.k||'w',s:r.s,o:w.a|0,c:r.s>2?w.c||'':'',h:t.sum[0],a:t.sum[1],d:t.sum[2],b:t.b};}
+const okF=f=>f&&['w','d'].includes(f.k)&&f.s>=1&&f.s<=5&&typeof f.n==='string'&&[f.h,f.a,f.d,f.p].every(Number.isFinite);
+const rows=q=>q.docs.map(d=>({id:d.id,...d.data()})).filter(okF);
+async function fetchAll(){const id=H.uid();if(S&&S.id===id&&Date.now()-S.at<3e5)return;const x=await mineRef().get(),me=x.exists?x.data():null,p=me?me.p:0;
+ const [b,u,d]=await Promise.all([col().orderBy('p','desc').limit(30).get(),col().where('p','>=',p).orderBy('p','asc').limit(12).get(),col().where('p','<',p).orderBy('p','desc').limit(12).get()]);let B=rows(b),M=B.filter(q=>q.p>=TOP);if(M.length===30)M=rows(await col().where('p','>=',TOP).orderBy('p','desc').limit(500).get());
+ S={id,me,B,M,pool:[...rows(u),...rows(d)].filter(q=>q.id!==id),at:Date.now(),foes:[],last:S?.id===id?S.last:[]};choose();}
+// 내 점수가 바뀌면 받아 둔 순위표도 바로 고친다
+function refresh(){const me={id:S.id,...S.me},put=(L,ok)=>{L=L.filter(q=>q.id!==S.id);if(ok)L.push(me);return L.sort((a,b)=>b.p-a.p);};const low=S.B.length>=30?S.B[S.B.length-1].p:-1;S.B=put(S.B,S.me.p>=low).slice(0,30);S.M=put(S.M,S.me.p>=TOP);}
+const rankOf=(id,p)=>{const L=p>=TOP?S.M:S.B,i=L.findIndex(q=>q.id===id);return i<0?0:i+1;},tierOf=q=>tier(q.p,q.p>=TOP?rankOf(q.id,q.p):0,S.M.length);
+// 저장은 한 번에 하나씩. 서버는 짧은 사이에 잇따른 전투를 받지 않아서 조금 기다렸다가 보낸다
+let line=Promise.resolve(),savedAt=0;const save=v=>line=line.catch(()=>{}).then(()=>save1(v));
+async function save1(v){if(v){const w=savedAt+3600-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));}const o={...look(),p:0,w:0,l:0,q:0,m:0,u:0,...(S.me?{u:S.me.u|0,p:S.me.p,w:S.me.w,l:S.me.l,q:S.me.q,m:S.me.m}:{}),...v};await mineRef().set({...o,t:H.now()});savedAt=Date.now();S.me=o;refresh();}
+// 떠돌이 용: 참가한 사람이 적어도 바로 싸울 수 있게, 티어마다 실력이 정해진 상대를 둔다. 랭킹에는 넣지 않는다
+const BOTN='몽실이 콩떡 솜사탕 도토리 방울이 까망콩 두부 호빵 감자 찰떡 번개콩 우유 밤톨이 초코 구름이 젤리 별사탕 단추 모찌 라떼 불꽃이 눈송이 먹구름 천둥이 유성 은하 새벽별 노을 폭풍 서리 그림자 여명이 흑요석 태풍 백야 월식'.split(' ');
+const BOTS=BOTN.map((n,i)=>{const q=k=>{const v=Math.sin((i+1)*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);},p=Math.round(i*i*1.3+i*17),t=26+p*.102,s=clamp(1+(t>46)+(t>76)+(t>112)+(t>158),1,5),v=[.7+q(1)*.6,.7+q(2)*.6,.7+q(3)*.6],z=v[0]+v[1]+v[2],st=v.map(a=>Math.round(t*a/z));return {id:'bot-'+i,bot:1,n,k:q(4)<.5?'w':'d',s,o:q(5)<.35?1+Math.floor(q(6)*6):0,c:s>2&&q(7)<.45?pickOne(['acc','acc3']):'',h:st[0],a:st[1],d:st[2],b:Math.min(4,Math.floor(p/420)),p};});
+function choose(){const p=S.me?.p||0,was=S.foes.map(f=>f.id),bad=q=>(S.last.includes(q.id)?300:0)+(was.includes(q.id)?200:0),L=[...S.pool,...BOTS].map(q=>[Math.abs(q.p-p)+rnd(0,q.bot?110:160)+(q.bot?70:0)+bad(q),q]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);S.foes=L.slice(0,3);S.foes.sort((a,b)=>b.p-a.p);}
+
+// ---- 화면 ----
+const face=f=>`${DVPet.wings(f.u|0,f.k)}<img src="art/pet/${f.k}${f.s}.webp" alt="" loading="lazy">`,STG=['','해치','해츨링','성체','캡슐','각성'];
+const bars=(f,M)=>`<dl>${[['체력',f.h],['공격력',f.a],['방어력',f.d]].map(([n,v])=>`<div><dt>${n}</dt><dd><i style="width:${clamp(v/M*100,3,100)}%"></i></dd><b>${v}</b></div>`).join('')}</dl>`;
+async function view(e,h){H=h;el=e;e.innerHTML='<div class="ar"><p class="mute load">아레나를 여는 중이에요…</p></div>';
+ const r=DVPet.rec1();if(!r.s){e.innerHTML='<div class="ar"><section class="sur ar-no"><h2>아직 알이에요</h2><p class="mute">도우미가 알에서 깨어나면 아레나에 나갈 수 있어요.</p></section></div>';return;}
+ try{await fetchAll();}catch(x){console.error(x);if(el===e)e.innerHTML=`<div class="ar"><section class="sur ar-no"><p>${esc(H.err(x))}</p><button class="b" data-re>다시 불러오기</button></section></div>`;const b=e.querySelector('[data-re]');if(b)b.onclick=()=>view(e,h);return;}
+ if(!e.querySelector('.ar'))return;
+  // 승천 횟수는 서버에 적힌 것이 맞다
+ DVPet.setUps(S.me?.u|0);
+ // 이름, 모습, 스탯이 달라졌으면 서버에도 맞춘다
+ if(S.me){const m=look();if(Object.keys(m).some(k=>m[k]!==S.me[k])&&m.n)save().catch(()=>{});}
+ draw();}
+function draw(){if(!el||!el.querySelector('.ar'))return;const open1=!!el.querySelector('.sv')?.open,me=S.me,f=look(),i=me?tierOf({id:S.id,...me}):0,nx=i<7?TIER[i+1][1]:0,lo=TIER[Math.min(i,7)][1],rk=me?rankOf(S.id,me.p):0,left=leftN(),free=DVPet.stat().free,u=me?.u|0,M=Math.max(40,...S.foes.flatMap(q=>[q.h,q.a,q.d]),f.h,f.a,f.d);
+ el.innerHTML=`<div class="ar"><section class="sur ar-me"><div class="pic">${face({...f,u})}</div><div class="who"><p class="nm"><b>${esc(f.n||'이름 없는 도우미')}</b><button class="t" data-nm>${f.n?'이름 바꾸기':'이름 짓기'}</button></p>
+  ${me?`<div class="tr">${mark(i,64)}<div><b>${TIER[i][0]}</b><span>${me.p}점${rk?`, ${rk}위`:''}</span></div></div>${nx?`<div class="nx"><i style="width:${(me.p-lo)/(nx-lo)*100}%"></i></div><p class="mute">${TIER[i+1][0]}까지 ${nx-me.p}점</p>`:`<p class="mute">${i===9?'가장 높은 자리예요!':'마스터 안에서 순위를 올리면 더 높은 티어가 돼요.'}</p>`}<p class="rec">${me.w}승 ${me.l}패${u?`<span>승천 ${u} / ${UPS}</span>`:''}</p>${me.p>=TOP&&u<UPS?`<button class="b p asc" data-asc>승천하기</button>`:''}`:'<p class="mute join">참가하면 도우미의 이름과 모습, 스탯, 점수가 다른 사람에게 보여요. 내 아이디는 보이지 않아요.</p><button class="b p" data-join>아레나 참가하기</button>'}</div>
+  <details class="sv"${open1?' open':''}><summary>스탯${free?` <em>${free}포인트 남음</em>`:''}</summary><div class="stv"></div></details></section>
+ <section class="sur ar-rk"><div class="hd"><h2>랭킹</h2><button class="t" data-tiers>티어 보기</button></div>${S.B.length?`<ol>${S.B.slice(0,20).map((q,n)=>`<li${q.id===S.id?' class="me"':''}><b class="no">${n+1}</b><span class="fc">${face(q)}</span><span class="n"><b>${esc(q.n)}</b><small>${TIER[tierOf(q)][0]}</small></span>${mark(tierOf(q),30)}<span class="p">${q.p}점</span></li>`).join('')}</ol>${me&&rk>20||me&&!rk?`<p class="mine">${rk?rk+'위':'30위 밖'} <b>${esc(me.n)}</b> ${me.p}점</p>`:''}`:'<p class="mute">아직 아무도 없어요. 첫 번째로 이름을 올려 보세요!</p>'}</section>
+ <section class="sur ar-vs"><div class="hd"><h2>상대 고르기</h2><button class="t" data-sh>다른 상대 보기</button></div><p class="mute cnt">${left?`오늘 점수가 걸린 전투가 <b>${left}번</b> 남았어요.`:'오늘 점수가 걸린 전투는 다 했어요. 연습은 계속할 수 있어요.'}</p>
+  <div class="foes">${S.foes.map((q,n)=>{const g=gain(me||{p:0,...f},q);return `<div class="foe"><div class="pic">${face(q)}</div><p class="nm"><b>${esc(q.n)}</b></p><p class="tl">${mark(tierOf(q),22)}<span>${TIER[tierOf(q)][0]} ${q.p}점</span>${q.bot?'<em>떠돌이 용</em>':''}</p>${bars(q,M)}<button class="b p s" data-f="${n}">${me&&left?'싸우기':'연습하기'}</button><p class="gl">${me&&left?`이기면 <b>+${g.w}</b>, 지면 <b>−${g.l}</b>`:'점수는 그대로예요'}</p></div>`;}).join('')}</div></section></div>`;
+ const sv=el.querySelector('.stv');DVPet.statView(sv,()=>{const n=DVPet.stat().free,h=el?.querySelector('.sv summary');if(h)h.innerHTML='스탯'+(n?` <em>${n}포인트 남음</em>`:'');clearTimeout(draw.t);draw.t=setTimeout(()=>{if(S?.me)save().catch(()=>{});},2500);});}
+async function join(){if(!DVPet.named())return DVPet.rename(()=>{if(el?.isConnected)join();});try{await save();draw();H.toast('아레나에 참가했어요');}catch(e){H.toast(H.err(e));}}
+function tiers(){const d=$('#dlg');d.innerHTML=`<h2 style="margin-top:0">티어</h2><ul class="trs">${TIER.map((t,i)=>`<li>${mark(i,34)}<b>${t[0]}</b><span>${i<8?i?t[1]+'점부터':'처음 시작':i===8?'마스터 중 상위 25%':'그랜드마스터 중 상위 10%'}</span></li>`).reverse().join('')}</ul><p class="mute">마스터부터는 승천할 수 있어요.</p><div class="acts"><button class="b p" data-x>닫기</button></div>`;d.showModal();d.querySelector('[data-x]').onclick=()=>d.close();}
+document.addEventListener('click',e=>{if(!el||!el.contains(e.target))return;const b=e.target.closest('button');if(!b)return;const q=b.dataset;if('nm' in q)DVPet.rename(()=>{if(S.me)save().catch(x=>H.toast(H.err(x)));draw();});else if('join' in q)join();else if('sh' in q){choose();draw();}else if('tiers' in q)tiers();else if('asc' in q)ascAsk();else if('f' in q)fight(S.foes[+q.f]);});
+
+// ---- 승천 ----
+// 마스터부터 여섯 번까지. 점수는 에메랄드의 처음으로 돌아가고, 승천 포인트와 날개 한 조각을 얻는다
+const NTH=['첫','두','세','네','다섯','여섯'];
+function ascAsk(){const u=S.me?.u|0;if(!S.me||S.me.p<TOP||u>=UPS)return;const d=$('#dlg');d.innerHTML=`<div class="asq"><div class="pic">${face({...look(),u:u+1})}</div><h2>${NTH[u]} 번째 승천</h2><ul><li><b>얻는 것</b>승천 포인트 10점과 반투명한 날개 한 조각</li><li><b>바뀌는 것</b>아레나 점수가 ${S.me.p}점에서 ${DOWN}점(${TIER[5][0]})이 돼요</li></ul><p class="mute">다시 마스터가 되면 또 승천할 수 있어요. 날개는 여섯 조각까지 자라요.</p></div><div class="acts"><button class="b" data-x>나중에</button><button class="b p" data-g>승천하기</button></div>`;d.showModal();d.querySelector('[data-x]').onclick=()=>d.close();d.querySelector('[data-g]').onclick=async e=>{e.target.disabled=true;try{await save({u:u+1,p:DOWN});}catch(x){d.close();S.at=0;view(el,H);return H.toast(x.code==='permission-denied'?'점수를 다시 불러왔어요. 한 번 더 눌러 주세요.':H.err(x));}DVPet.setUps(u+1);d.close();rise(u+1);};}
+function rise(u){const f=look(),root=document.createElement('div');root.id='arena';root.className='asc';root.innerHTML=`<div class="bg"></div><div class="dim"></div><div class="beam"></div><div class="lift">${DVPet.wings(u,f.k,true)}<img src="art/pet/${f.k}${f.s}.webp" alt=""></div>${[...Array(18)].map((_,i)=>`<s style="left:${(50+rnd(-13,13)).toFixed(1)}%;--d:${rnd(0,2.6).toFixed(2)}s;--z:${rnd(3,8).toFixed(1)}px"></s>`).join('')}<div class="res"><h2>${u===UPS?'마지막 승천!':NTH[u-1]+' 번째 승천!'}</h2><p>${u===UPS?'날개가 모두 자랐어요. 이제 가장 높은 곳까지 날 수 있어요!':esc(josa(f.n||'도우미','이','가'))+' 더 높은 곳으로 올라섰어요.'}</p><div class="pt"><div><b>승천 포인트 +10</b><span>체력, 공격력, 방어력에 나눠 줄 수 있어요</span></div></div><div class="two"><button class="b" data-ok>확인</button><button class="b p" data-up>나눠 주기</button></div></div>`;document.body.append(root);on={root,raf:0,dead:false};H.sync();
+ root.querySelector('[data-ok]').onclick=close;root.querySelector('[data-up]').onclick=()=>{close();const s=el?.querySelector('.sv');if(s){s.open=true;s.querySelector('[data-q="1"]')?.click();s.scrollIntoView({block:'center',behavior:'smooth'});}};}
+
+// ---- 전투 화면 ----
+let on=null,busy=false;
+async function fight(o){if(busy||on)return;busy=true;const bt=[...el.querySelectorAll('[data-f]')];bt.forEach(b=>b.disabled=true);const f=look();f.n=f.n||'내 도우미';f.u=S.me?.u|0;const ranked=!!S.me&&leftN()>0&&!!DVPet.named(),g=gain(S.me||{p:0,...f},o),R=duel(f,o),old=S.me?{...S.me}:null,i0=old?tierOf({id:S.id,...old}):0;
+ // 결과를 먼저 저장한다. 지고 있다고 창을 닫아도 결과는 그대로다
+ if(ranked)try{await save({p:R.win?old.p+g.w:old.p-g.l,w:old.w+(R.win?1:0),l:old.l+(R.win?0:1),q:dayNo(),m:used(old)+1});}catch(e){busy=false;bt.forEach(b=>b.disabled=false);H.toast(e.code==='permission-denied'?'점수를 다시 불러왔어요. 한 번 더 눌러 주세요.':H.err(e));if(e.code==='permission-denied'){S.at=0;view(el,H);}return;}
+ if(o.id)S.last=[o.id,...S.last].slice(0,4);busy=false;const i1=S.me?tierOf({id:S.id,...S.me}):0;
+ try{await play(f,o,R,{ranked,d:ranked?S.me.p-old.p:0,p:S.me?.p||0,i0,i1});}catch(e){if(e!==0){console.error(e);close();}}}
+function close(){if(!on)return;const q=on;on=null;q.dead=true;cancelAnimationFrame(q.raf);q.root.remove();H.sync();if(el?.isConnected&&S){choose();draw();}}
+async function play(A,B,R,out){const root=document.createElement('div');root.id='arena';root.innerHTML=`<div class="bg"></div><div class="fld"></div><div class="dim"></div><div class="top">${[A,B].map((f,i)=>`<div class="hp h${i}"><p><b>${esc(f.n)}</b><span>${STG[f.s]}</span></p><div><u></u><i></i></div><small></small></div>`).join('<em>VS</em>')}</div><p class="say" role="status"></p><p class="say heart ban" role="status"></p><div class="ctl"><button data-sp>2배속</button><button data-sk>건너뛰기</button></div>`;document.body.append(root);
+ const Q=on={root,raf:0,sp:1,skip:false,slow:false,ban:-1e9,dead:false,T:[]};H.sync();const W=innerWidth,Hh=innerHeight,fld=root.querySelector('.fld'),say=root.querySelector('.say'),ban=root.querySelector('.ban'),hp=[...root.querySelectorAll('.hp')],z=clamp(Math.min(W/400,Hh/420),.86,2.1),gy=Hh*(W<700?.66:.76),off=Math.min(W*.27,360);
+ root.querySelector('[data-sp]').onclick=e=>{Q.sp=Q.sp===1?2:1;e.target.setAttribute('aria-pressed',Q.sp===2);};root.querySelector('[data-sk]').onclick=e=>{Q.skip=!Q.skip;e.target.setAttribute('aria-pressed',Q.skip);};
+ // 빨리 감기: 아주 빠르게 돌리되, 버티기와 강력한 일격 동안(slow)은 보통 빠르기로 보여 준다
+ const fast=()=>Q.skip&&!Q.slow,rate=()=>Q.slow?1:Q.skip?13:Q.sp;
+ const chk=()=>{if(Q.dead)throw 0;};
+ const tw=async(ms,fn=()=>{})=>{chk();if(RM.matches&&ms<400){fn(1);return;}await new Promise(r=>Q.T.push({t:0,ms,fn,r}));chk();};
+ const fx=(c,x,y,h='',ms=900)=>{const k=fast()?6:rate(),e=document.createElement('div');e.className=c;e.style.left=x+'px';e.style.top=y+'px';e.innerHTML=h;fld.append(e);if(k!==1)e.getAnimations({subtree:true}).forEach(a=>{a.playbackRate=k;});setTimeout(()=>e.remove(),ms/k);return e;};
+ const F=await Promise.all([A,B].map(async(f,i)=>{const w=document.createElement('div'),c=document.createElement('canvas'),d=await DVRig.doll(f.k+f.s);await d.wear(f.c||'',f.o||0);w.className='ft';w.append(c);w.insertAdjacentHTML('afterbegin',DVPet.wings(f.u|0,f.k));const H0=DVPet.H(f.k,f.s)*z*.92,k=H0/d.h,a=d.area(),cw=(a[2]-a[0])*k,ch=(a[3]-a[1])*k,q=Math.min(devicePixelRatio||1,1400/cw,1400/ch);c.width=Math.round(cw*q);c.height=Math.round(ch*q);c.style.cssText=`left:${(a[0]-d.cx)*k}px;top:${-(a[3]-d.b[1])*k}px;width:${cw}px;height:${ch}px`;{const g=w.querySelector('.awing'),z2=H0*1.95;if(g)g.style.cssText=`width:${z2}px;height:${z2}px;left:${-z2/2}px;top:${-H0*.56-z2/2}px`;}fld.append(w);
+  return {f,d,w,c,h:H0,bm:[k*q,0,0,-k*q,-a[0]*k*q,a[3]*k*q],hx:W/2+(i?off:-off),x:W/2+(i?1:-1)*(W/2+d.w*k),y:gy,r:0,s:1,o:1,m:'wk',att:false,side:i?1:-1};}));chk();
+ let prev=performance.now();const loop=t=>{if(Q.dead)return;const dt=Math.min(.06,(t-prev)/1000)*rate();prev=t;for(const j of [...Q.T]){j.t+=dt*1000;const v=Math.min(1,j.t/j.ms);j.fn(v);if(v>=1){Q.T.splice(Q.T.indexOf(j),1);j.r();}}
+  for(const q of F){try{q.d.step(dt,{m:q.m,att:q.att,flap:0});const g=q.c.getContext('2d');g.clearRect(0,0,q.c.width,q.c.height);g.imageSmoothingQuality='high';q.d.draw(g,q.bm);}catch(e){console.error(e);}q.w.style.transform=`translate(${q.x}px,${q.y}px) rotate(${q.r}deg) scale(${(q.side<0?-1:1)*q.s},${q.s})`;q.w.style.opacity=q.o;}Q.raf=requestAnimationFrame(loop);};Q.raf=requestAnimationFrame(loop);
+ const hpSet=(i,v)=>{const p=v/R.max[i]*100;hp[i].querySelector('i').style.width=p+'%';hp[i].querySelector('u').style.width=p+'%';hp[i].querySelector('small').textContent=`${v} / ${R.max[i]}`;hp[i].classList.toggle('low',p<26);};hpSet(0,R.max[0]);hpSet(1,R.max[1]);
+ const ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2,tell=(t,c='')=>{if(fast())return;say.className='say '+c;say.innerHTML=t;say.style.animation='none';void say.offsetWidth;say.style.animation='';},nm=q=>`<b>${esc(q.f.n)}</b>`,shake=n=>{if(!RM.matches&&!fast())fld.animate([...Array(6)].map((_,i)=>({transform:`translate(${rnd(-n,n)}px,${rnd(-n,n)*.6}px)`,offset:i/6})).concat({transform:'none'}),{duration:280});};
+ tell('전투 시작!','big');await Promise.all(F.map(q=>{const a=q.x;return tw(950,t=>{q.x=a+(q.hx-a)*ease(t);});}));F.forEach(q=>q.m='');await tw(350);
+ for(const e of R.L){const a=F[e.by],o=F[1-e.by],sd=a.side,x0=a.hx,x1=o.hx+sd*(a.h*.34+o.h*.4);a.att=a.d.sk.has('att');a.d.t=0;if(e.blow){a.att=false;await blow(a);a.att=a.d.sk.has('att');a.d.t=0;}await tw(130,t=>{a.x=x0+sd*14*t;a.r=sd*-5*t;});await tw(170,t=>{a.x=x0+(x1-x0)*t*t;a.y=gy-Math.sin(t*Math.PI)*a.h*.18;a.r=sd*8*Math.sin(t*3.14);});a.y=gy;a.r=0;
+  if(e.miss){tell(`${nm(o)} 회피!`);fx('num ms',o.hx,gy-o.h,'회피!');await tw(230,t=>{o.x=o.hx+o.side*o.h*.5*Math.sin(t*Math.PI/2);o.y=gy-Math.sin(t*Math.PI)*o.h*.22;});}
+  else{if(e.blow){fx('boom',o.hx,gy-o.h*.5,'<b></b><u></u><u></u>',1100);const k=fx('slash',o.hx,gy-o.h*.5,'<i></i><i></i>',700);if(k)k.style.setProperty('--h',o.h+'px');navigator.vibrate?.(120);}fx('hit'+(e.crit||e.blow?' cr':''),o.hx+sd*o.h*.12,gy-o.h*.5,'<i></i><i></i><i></i><i></i><i></i><i></i>',520);fx('num'+(e.blow?' bl':e.crit?' cr':''),o.hx,gy-o.h,(e.blow?'<small>강력한 일격!</small>':e.crit?'<small>치명타!</small>':'')+e.d,1000);if(!e.blow)tell(e.crit?`${nm(a)}의 치명타!`:`${nm(a)}의 공격!`);shake(e.blow?20:e.crit?10:4);if(e.blow)await tw(420);
+   if(e.hold){hpSet(1-e.by,1);await hold(o);}else hpSet(1-e.by,e.v[1-e.by]);await tw(190,t=>{o.x=o.hx+o.side*(e.blow?70:e.crit?34:18)*Math.sin(t*Math.PI/2);o.r=o.side*9*Math.sin(t*Math.PI);});}
+  a.att=false;const ox=o.x,ax=a.x;await tw(240,t=>{const k=ease(t);a.x=ax+(x0-ax)*k;o.x=ox+(o.hx-ox)*k;a.y=gy-Math.sin(t*Math.PI)*a.h*.08;});a.x=x0;o.x=o.hx;o.r=0;o.y=a.y=gy;Q.slow=false;await tw(190);}
+ // 특수한 말은 따로 띄운다. 아무리 빨리 감아도 다 읽을 때까지 남고, 앞의 말을 읽을 틈을 준 뒤에 다음 말을 띄운다
+ async function shout(t,c=''){Q.slow=true;const w=Q.ban+2300-performance.now();if(w>0)await tw(w);say.className='say';say.innerHTML='';ban.className='say heart ban '+c;ban.innerHTML=t;ban.style.animation='none';void ban.offsetWidth;ban.style.animation='';const at=Q.ban=performance.now();setTimeout(()=>{if(!Q.dead&&Q.ban===at)ban.innerHTML='';},4200);}
+ // 강력한 일격: 빛을 모았다가 크게 내리친다
+ async function blow(a){root.classList.add('held');await shout(`<b>${esc(josa(a.f.n,'이','가'))}</b> 주인을 기쁘게 하기 위해 강력한 일격을 가했다!`,'blow');const c=fx('gather',a.hx,gy-a.h*.5,`<b></b>${[...Array(16)].map((_,i)=>`<i style="--a:${i*22.5+rnd(-8,8)}deg;--d:${rnd(0,.7).toFixed(2)}s"></i>`).join('')}`,1500);if(c)c.style.setProperty('--h',a.h+'px');a.w.classList.add('fire');
+  await tw(1300,t=>{a.s=1+.13*ease(t);a.x=a.hx-a.side*-1*16*ease(t)*1+Math.sin(t*70)*2.4*t;a.y=gy;});await tw(150,t=>{a.s=1.13-.13*t;a.x=a.hx+a.side*16*(1-t);});a.s=1;a.x=a.hx;a.w.classList.remove('fire');root.classList.remove('held');}
+ // 버티기: 화면이 어두워지고 하트빛이 도우미를 감싼다
+ async function hold(o){o.held=true;root.classList.add('held');await shout(`<b>${esc(josa(o.f.n,'이','가'))}</b> 주인을 슬프게 하지 않기 위해 버텼다!`);const c=fx('save',o.hx,gy-o.h*.5,`<b></b><u></u><u></u>${[...Array(14)].map((_,i)=>`<i style="--a:${i*25.7+rnd(-8,8)}deg;--r:${rnd(o.h*.55,o.h*1.05)}px;--d:${rnd(0,.5).toFixed(2)}s"><svg viewBox="0 0 24 24"><path d="M12 20.6C5.6 16 2.6 12.6 2.6 8.7c0-3 2.2-5.1 4.9-5.1 1.8 0 3.5 1 4.5 2.7 1-1.7 2.7-2.7 4.5-2.7 2.7 0 4.9 2.1 4.9 5.1 0 3.9-3 7.3-9.4 11.9z"/></svg></i>`).join('')}`,2300);if(c)c.style.setProperty('--h',o.h+'px');o.w.classList.add('glow');navigator.vibrate?.([30,60,90]);
+  await tw(420,t=>{o.r=o.side*13*(1-t)+Math.sin(t*40)*3;o.s=1-.06*Math.sin(t*Math.PI);});o.r=0;await tw(1500,t=>{o.s=1+.09*Math.sin(Math.min(1,t*2)*Math.PI/2)*(1-Math.max(0,t-.8)*5);o.y=gy-Math.sin(Math.min(1,t*1.3)*Math.PI)*o.h*.07;});o.s=1;o.y=gy;await tw(350);root.classList.remove('held');}
+ const L=F[R.win?1:0],V=F[R.win?0:1];Q.skip=false;Q.sp=1;tell(`<b>${esc(josa(L.f.n,'이','가'))}</b> 쓰러졌다…`);L.w.classList.remove('glow');V.w.classList.remove('glow');L.d.dz=1;L.w.classList.add('ko');await tw(620,t=>{L.r=L.side*82*ease(t);L.y=gy-Math.sin(t*Math.PI)*L.h*.16;L.o=1-.35*t;});
+ {const w=Q.ban+3400-performance.now();if(w>0){await new Promise(r=>setTimeout(r,w));chk();}ban.innerHTML='';}
+ const res=document.createElement('div'),up=out.i1>out.i0,dn=out.i1<out.i0;res.className='res '+(R.win?'win':'lose');res.innerHTML=`<h2>${R.win?'승리!':'패배'}</h2><p>${R.win?pickOne(['해냈어요! 저 잘했죠?','이 맛에 싸우죠!','주인님 덕분이에요!']):pickOne(['아쉬워요… 다음엔 꼭 이길게요!','조금만 더 강해지고 싶어요.','괜찮아요, 다시 해 봐요!'])}</p>${out.ranked?`<div class="pt">${mark(out.i1,up||dn?92:64)}<div><b>${TIER[out.i1][0]}${up?' 달성!':dn?'(으)로 내려갔어요':''}</b><span>${out.p}점 <em class="${out.d<0?'dn':'up'}">${out.d<0?'−'+-out.d:'+'+out.d}</em></span></div></div>`:'<p class="pr">연습 전투라 점수는 그대로예요.</p>'}<button class="b p" data-ok>확인</button>`;if(up)res.classList.add('rise');say.className='say';say.innerHTML='';root.querySelector('.ctl').remove();root.append(res);res.querySelector('[data-ok]').onclick=close;res.querySelector('[data-ok]').focus({preventScroll:true});
+ while(!Q.dead){await tw(560,t=>{V.y=gy-Math.abs(Math.sin(t*Math.PI))*V.h*.16;});await tw(700);}}
+return {view,redo:()=>{if(el&&!on&&el.querySelector('.ar'))view(el,H);},close,busy:()=>!!on,reset(){close();S=null;el=null;},sim:duel,mark,tier};
+})();
