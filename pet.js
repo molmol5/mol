@@ -26,7 +26,8 @@ const TALK={
  home:[{t:'안녕하세요! 저희는 이 사이트 도우미예요. 처음 가는 화면마다 옆에서 설명해 드릴게요.'},{t:'누르면 도움말이 나오고, 잡아서 끌거나 던질 수도 있어요. 살살 부탁해요!'}],
  dex:[{t:'모든 용의 모습과 능력치를 찾아보는 곳이에요. 용을 누르면 단계별 모습이 나와요.'},{t:'초월하면 등급이 얼마나 떨어지는지는 여기서 한눈에 볼 수 있어요.',at:/^초월 등급표$/}],
  'box/inv':[{t:'가진 용과 장비를 넣는 곳이에요. 여기에 한 번만 넣으면 모든 메뉴에서 같이 써요.'},{t:'하나씩 적기 힘들면 게임 화면을 찍어서 넣어 보세요. 제가 읽어 드릴게요.',at:/^사진으로 추가/}],
- 'box/mine':[{t:'길드전에 나갈 용의 능력치와 콜렉션을 적는 곳이에요. 부계도 여기서 바꿀 수 있어요.'},{t:'용은 도감에서 바로 고르면 속성, 타입, 기본 능력치가 알아서 들어가요.'}],
+ join:[{t:'길드 가입을 축하해요! 앞으로 길드에는 여기 적힌 닉네임으로 스펙이 보내져요.',at:/^닉네임/},{t:'처음에는 가입할 때 쓴 아이디로 되어 있어요. 게임 닉네임으로 바꿔 두면 길드원이 알아보기 쉬워요.',at:/^닉네임/}],
+  'box/mine':[{t:'길드전에 나갈 용의 능력치와 콜렉션을 적는 곳이에요. 부계도 여기서 바꿀 수 있어요.'},{t:'길드에는 이 닉네임으로 스펙이 보내져요. 언제든 여기서 바꿀 수 있어요.',at:/^닉네임/},{t:'용은 도감에서 바로 고르면 속성, 타입, 기본 능력치가 알아서 들어가요.'}],
  'box/spirit':[{t:'정령이 쓸 만한지 바로 알려 드리는 곳이에요. 정령 화면을 찍은 사진이나 영상을 넣어 주세요.',at:/^사진이나 영상 넣기/},{t:'사진이 없으면 옵션 4칸을 직접 골라도 결과가 나와요.'}],
  'jorm/team':[{t:'잠식된 요르문간드에 데려갈 팀을 짜는 곳이에요. 처음에 보이는 건 예시 팀이에요.'},{t:'용마다 젬, 정령, 장신구를 바꿀 수 있어요. 전체 세팅은 여기서 한눈에 봐요.',at:/^세팅 한눈에 보기/}],
  'jorm/opt':[{t:'가진 장비로 가장 센 팀을 찾아 드려요. 동굴을 먼저 채워야 제대로 나와요.'},{t:'준비가 되면 이 단추만 누르면 돼요.',at:/^최적 조합 계산$/}],
@@ -37,8 +38,8 @@ const TALK={
  'colo/tag':[{t:'세 마리가 장비를 겹치지 않게 나누고, 나가는 순서까지 정해 드려요.'},{t:'상대 팀 속성을 알면 골라 보세요. 거기에 맞춰 순서를 다시 정해요.'}],
  'colo/tour':[{t:'토너먼트에 나갈 용과 세팅을 찾아요. 여기는 정령이 적용되지 않아요.'},{t:'여기를 누르면 가장 센 세팅을 찾아 드려요.',at:/^최적 세팅 찾기$/}],
  'war/atk':[{t:'길드전 공격팀 3마리의 세팅을 맞추는 곳이에요.'},{t:'내 용과 장비를 넣은 뒤 여기를 누르면 가장 센 조합을 찾아 드려요.',at:/^최적화하기$/}],
- 'war/bb':[{t:'버프를 고르면 그 버프에서 어떤 타입과 젬이 가장 센지 순서대로 보여 드려요.'}],
- 'war/sa':[{t:'정령 하나를 넣으면 어떤 버프에서 어느 용에게 끼울 때 가장 좋은지 알려 드려요.',at:/^분석하기$/}],
+ 'box/bb':[{t:'버프를 고르면 그 버프에서 어떤 타입과 젬이 가장 센지 순서대로 보여 드려요.'}],
+ 'box/sa':[{t:'정령 하나를 넣으면 어떤 버프에서 어느 용에게 끼울 때 가장 좋은지 알려 드려요.',at:/^분석하기$/}],
  'war/road':[{t:'길뚫기에서 어느 칸을 누가 칠지 정하는 곳이에요.'},{t:'먼저 배치판을 한 번 만들어 주세요. 그다음 칸을 눌러 상대를 넣으면 돼요.',at:/^배치판 설정하기$/}],
  'war/three':[{t:'우리 팀과 상대 팀을 넣고 미리 싸워 보는 곳이에요.'},{t:'여기를 누르면 승률이 나와요.',at:/^모의전투 돌리기$/}],
  'war/gm':[{t:'길드원과 함께 쓰는 곳이에요. 길드장에게 받은 코드를 넣으면 가입돼요.'}],
@@ -52,7 +53,7 @@ const LINE={back:['으앙, 어지러워요!','휴, 겨우 돌아왔어요.','꽤
 
 let halo,gm,H,box,pet,spin,face,pic,shade,bub,ring,ready=false,vis=false,mode='off';
 let x=0,y=0,rot=0,sq=0,sc=1,dir=-1,st=0,w=0,h=0,job=null,raf=0,prev=0,act=0;
-let page='',since=0,nextMove=0,lastBoo=0,boos=0,lastIn=0,throws=0,guide=null,bubT=0,arrow=null,aim=null,perch=null,heard=new WeakSet();
+let page='',since=0,nextMove=0,lastBoo=0,boos=0,lastIn=0,throws=0,guide=null,bubT=0,arrow=null,aim=null,perch=null,dragged=0,tell=null,heard=new WeakSet();
 
 // ---- 기록: 계정 저장 내용(dv-box-)에 함께 들어간다 ----
 const blank=()=>({s:0,t:[],g:[],d:[]});
@@ -153,9 +154,13 @@ function rest(){mode='idle';homing=false;rl=1;flapV=0;stars(false);spin.classLis
 function hide(){if(!vis)return;quitGame?.();twinOff();undo();stop();vis=false;mode='off';shut();box.classList.remove('on');}
 
 // ---- 끌기, 던지기, 누르기 ----
+// 안내 중에는 잡히지 않는다. 손에서 먼 쪽으로 휙 피했다가 바로 제자리로 돌아와 안내를 이어 간다
+let dodging=null;
+function dodge(px){dragged=1;if(RM.matches||dodging&&dodging.playState==='running')return;let s=px>x?-1:1;const L=w*1.25;if(x+s*L<w*.45||x+s*L>W()-w*.45)s=-s;const m=clamp(x+s*L,w*.45,W()-w*.45)-x,up=-Math.min(h*.45,Math.max(0,y-h));
+ dodging=pet.animate([{transform:'none',easing:'cubic-bezier(.15,.8,.3,1)'},{transform:`translate(${m}px,${up}px) rotate(${s*16}deg)`,offset:.32},{transform:`translate(${m}px,${up}px) rotate(${s*6}deg)`,offset:.6,easing:'ease-in-out'},{transform:'none'}],{duration:720,composite:'add'});}
 function hands(){let g=null,P=[],rev=[],sg=0,sg2=0,woozy=0;
- pic.addEventListener('pointerdown',e=>{if(e.button||['boo','grow','tumble','game','sulk'].includes(mode))return;rev=[];sg=sg2=woozy=0;pic.setPointerCapture(e.pointerId);g={id:e.pointerId,x:e.clientX,y:e.clientY,ox:x-e.clientX,oy:y-e.clientY,on:false};P=[[e.clientX,e.clientY,e.timeStamp]];});
- pic.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;if(!g.on){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<7)return;g.on=true;stop();mode='held';unmark();if(guide&&bub.hidden)guide=null;spin.classList.add('up');}
+ pic.addEventListener('pointerdown',e=>{if(e.button||['boo','grow','tumble','game','sulk'].includes(mode))return;if(mode==='teach'&&bub.hidden){g=null;return dodge(e.clientX);}rev=[];sg=sg2=woozy=0;pic.setPointerCapture(e.pointerId);g={id:e.pointerId,x:e.clientX,y:e.clientY,ox:x-e.clientX,oy:y-e.clientY,on:false};P=[[e.clientX,e.clientY,e.timeStamp]];});
+ pic.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;if(!g.on){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<7)return;if(mode==='teach'){g=null;return dodge(e.clientX);}g.on=true;stop();mode='held';unmark();if(guide&&bub.hidden)guide=null;spin.classList.add('up');}
   P.push([e.clientX,e.clientY,e.timeStamp]);P=P.filter(p=>e.timeStamp-p[2]<110);const v=e.clientX-(P[0]?.[0]??e.clientX);x=e.clientX+g.ox;y=e.clientY+g.oy;rot=clamp(rot*.8+v*.12,-32,32);if(Math.abs(v)>14)dir=Math.sign(v);
   // 꽉 잡고 마구 흔들면 어지러워진다
   {const n=e.timeStamp,vy=e.clientY-(P[0]?.[1]??e.clientY),a=Math.abs(v)>26?Math.sign(v):0,b=Math.abs(vy)>26?Math.sign(vy):0;if(a&&a!==sg){if(sg)rev.push(n);sg=a;}if(b&&b!==sg2){if(sg2)rev.push(n);sg2=b;}rev=rev.filter(t=>n-t<1300);if(rev.length>=5&&!woozy||rev.length>=9&&woozy<1){woozy=rev.length>=9?1:.5;stars(true);}}draw();});
@@ -168,7 +173,7 @@ function hands(){let g=null,P=[],rev=[],sg=0,sg2=0,woozy=0;
   {const far=Math.abs(x-corner());if(sp>=90&&far>w*.8||x<w*.4||x>W()-w*.4){await nap(420);if(bub.hidden&&Math.random()<.5)say(pickOne(st?LINE.plod:LINE.egg),1700);homing=true;await plod(corner());return rest();}}
   rest();if(bub.hidden&&Math.random()<.35)say(pickOne(st?LINE.drop:LINE.egg));};
  pic.addEventListener('pointerup',up);pic.addEventListener('pointercancel',up);
- let moved=0;pic.addEventListener('pointerdown',e=>{moved=0;});pic.addEventListener('pointermove',()=>{if(g&&g.on)moved=1;});
+ let moved=0;pic.addEventListener('pointerdown',e=>{moved=0;});pic.addEventListener('pointermove',()=>{if(g&&g.on)moved=dragged=1;});document.addEventListener('pointerdown',()=>{dragged=0;},true);
  pic.addEventListener('click',()=>{if(moved){moved=0;return;}if(['boo','grow','away','tumble','game','dizzy','sulk'].includes(mode)||atk)return;if(mode==='teach')return;const op=!bub.hidden&&bub.dataset.k==='menu',go=mode==='idle'||homing;if(op)shut();else menu();if(go){if(st)attack();else hello();}if(st)played();});}
 // 던지는 세기가 이 값(1초에 움직인 px)을 넘으면 멀리 날아가고, 넘지 않으면 화면 밖에 떨어져도 걸어서 돌아온다
 const HARD=1900,FIND=.03;
@@ -306,15 +311,19 @@ function rect({e,f}){if(!e.isConnected)return null;const r=e.getBoundingClientRe
 function spot(r){const cx=(r.l+r.r)/2,cy=(r.t+r.b)/2,fx=v=>clamp(v,w/2+6,W()-w/2-6),low=innerHeight-4;
  if(S[st].fly){const yy=clamp(cy+h/2,h+8,low);if(r.r+w+16<W())return {x:r.r+10+w/2,y:yy,d:-1,k:'x'};if(r.l-w-16>0)return {x:r.l-10-w/2,y:yy,d:1,k:'x'};}
  if(r.t-h>8)return {x:fx(r.r-Math.min(w/2+8,(r.r-r.l)/2)),y:r.t+1,d:-1,k:'y'};return {x:fx(cx+Math.min(60,(r.r-r.l)/3)),y:Math.min(low,r.b+h+12),d:-1,k:'y'};}
-async function reach(q){if(RM.matches){x=q.x;y=q.y;return draw();}if(S[st].fly)return fly(q.x,q.y);
- if(y<floor()-4)await drop(0,0);await walk(q.x);const x0=x,y0=y,H0=Math.max(40,(y0-q.y)*.16);await tw(clamp((y0-q.y)*1.6,380,900),t=>{const e=1-(1-t)*(1-t);x=x0+(q.x-x0)*t;y=y0+(q.y-y0)*e-Math.sin(t*Math.PI)*H0;rot=st?Math.sin(t*Math.PI)*-10:360*e;});rot=0;await squash();}
-async function back(){stop();mode='busy';rot=0;if(RM.matches);else if(S[st].fly){await fly(corner(),floor());await squash();}else{if(y<floor()-4)await drop(0,0);await walk(corner());}if(RM.matches)x=corner();rest();}
+// 안내하러 갈 때는 자란 정도와 상관없이 한 번에 휙 날아간다
+async function reach(q){if(RM.matches){x=q.x;y=q.y;return draw();}const D=Math.hypot(q.x-x,q.y-y),T=clamp(D*.7,240,520);if(D<4)return;if(S[st].fly)return fly(q.x,q.y,T);
+ const x0=x,y0=y,r0=rot,s=Math.sign(q.x-x)||1,H0=clamp(D*.18,30,90);dir=s;await tw(T,t=>{const e=ease(t);x=x0+(q.x-x0)*e;y=y0+(q.y-y0)*e-Math.sin(t*Math.PI)*H0;rot=st?r0*(1-t)+Math.sin(t*Math.PI)*12*s:r0*(1-t)+360*s*e;});rot=0;await squash();}
+async function back(){stop();mode='busy';rot=0;if(RM.matches);else await reach({x:corner(),y:floor()});if(RM.matches)x=corner();rest();}
 async function teach(p,i=0){const L=H.locked()?LOCKED:TALK[p];if(!L)return;const s=L[i],end=i>=L.length-1,guest=p==='home'&&end&&!H.on()&&H.known();stop();mode='teach';clearTimeout(bubT);unmark();bub.hidden=true;guide={p,i};
  let m=s.at?findAt(s.at):null;if(m&&!rect(m)&&i){m.e.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});await nap(550);}
  if(!m||!rect(m)){const e=i&&!s.at?null:tabEl(p);m=e?{e,f:null}:null;}const r=m&&rect(m);
  if(r){mark(m);const q=spot(r);await reach(q);dir=q.d;perch={m,q};spin.classList.add(q.k==='x'?'pnx':'pny');if(S[st].fly)spin.classList.add('fl');draw();}
- else if(Math.abs(y-floor())>4){if(S[st].fly){await fly(corner(),floor());}else{await drop(0,0);await walk(corner());}}
- open('guide',`${X}<p>${esc(s.t)}</p><div class="ba">${L.length>1?`<small>${i+1} / ${L.length}</small>`:'<small></small>'}${guest?'<button class="b s" data-a="x">둘러볼게요</button><button class="b p s" data-a="in">로그인</button>':`<button class="b p s" data-a="n">${end?'알겠어요':'다음'}</button>`}</div>`,{x:shut,in:()=>{shut();H.login();},n:()=>end?shut():teach(p,i+1)});}
+ else if(Math.abs(y-floor())>4)await reach({x:corner(),y:floor()});
+ open('guide',`${X}<p>${esc(s.t)}</p><div class="ba">${L.length>1?`<small>${i+1} / ${L.length}</small>`:'<small></small>'}${guest?'<button class="b s" data-a="x">둘러볼게요</button><button class="b p s" data-a="in">로그인</button>':`<button class="b p s" data-a="n">${end?'알겠어요':'다음'}</button>`}</div>`,{x:shut,in:()=>{shut();H.login();},n:guide.n=()=>end?shut():teach(p,i+1)});watchTap(document);try{const f=H.frame();if(f)watchTap(f.contentDocument);}catch{}}
+// 안내창이 떠 있을 때는 화면 어디를 눌러도 다음 안내로 넘어간다. 누른 단추도 그대로 눌린다
+const taps=new WeakSet();
+function watchTap(d){if(!d||taps.has(d))return;taps.add(d);d.addEventListener('click',e=>{const g=guide,q=page;if(!g||!g.n||bub.hidden||bub.dataset.k!=='guide'||dragged||e.target.closest?.('.pb [data-a]'))return;setTimeout(()=>{if(guide===g&&page===q&&!bub.hidden)g.n();});},true);}
 // 가리키는 것에 테두리를 두른다. 화면이 움직이면 도우미도 따라가고, 화면 밖으로 나가면 테두리를 숨긴다
 function mark(m){unmark();const go=()=>{const r=rect(m);aim=r;ring.hidden=!r;if(!r)return;ring.style.transform=`translate(${r.l}px,${r.t}px)`;ring.style.width=r.r-r.l+'px';ring.style.height=r.b-r.t+'px';if(perch&&mode==='teach'&&!job){const q=spot(r);if(Math.abs(q.x-x)+Math.abs(q.y-y)>2){x=q.x;y=q.y;draw();}}};go();arrow=setInterval(go,60);}
 function unmark(){clearInterval(arrow);aim=null;if(ring)ring.hidden=true;}
@@ -389,6 +398,7 @@ function tick(){if(document.hidden)return;sync();if(!vis)return;if(T.on)twinGo()
  if(Math.abs(y-floor())>2||x>W()-w/3){x=clamp(x,left(),right());y=floor();draw();}
  if(now-rollAt>9e4&&now-lastIn<1e4){rollAt=now;lucky(.06);}
  const r=rec();{const z=low();if(z&&now>z&&r.s>st){localStorage.removeItem(LOW);return void grow();}}if(!low()&&H.on()&&st<5&&now-since>700&&(bub.hidden||!st||bub.dataset.k==='grow')&&goal(r)[st])return void grow();
+ if(tell&&now-tell.t>3e4)tell=null;if(tell&&tell.p===page&&!H.loading()&&now-since>600){const k=tell.k;tell=null;return teach(k);}
  if(!bub.hidden){nextMove=Math.max(nextMove,now+6e3);return;}
  if((H.known()||H.on())&&!H.loading()&&now-since>1100&&!r.g.includes(H.locked()?'lock':page)&&(H.locked()||TALK[page])){add('g',H.locked()?'lock':page);return teach(page);}
  if(now>wishAt&&now-lastIn<12e4&&!typing()){wishAt=now+rnd(15e4,27e4);const t=wish(r);if(t){nextMove=now+9e3;return say(t,4200);}}
@@ -400,5 +410,5 @@ function set(on){if(on){localStorage.removeItem(OFF);sync();}else{localStorage.s
 
 return {
  start(o){H=o;box=document.createElement('div');box.id='pet';box.innerHTML='<i class="sh"></i><div class="ring" hidden></div><button class="tw" type="button" tabindex="-1" aria-label="또 다른 알" hidden></button><div class="gm" hidden></div><div class="pt"><div class="sp"><div class="fc"><button class="pi" type="button"></button></div></div><div class="halo" hidden><i></i><i></i><i></i><i></i></div></div><div class="pb" role="status" hidden></div>';document.body.append(box);pet=box.querySelector('.pt');spin=box.querySelector('.sp');face=box.querySelector('.fc');pic=box.querySelector('.pi');shade=box.querySelector('.sh');bub=box.querySelector('.pb');ring=box.querySelector('.ring');tw2=box.querySelector('.tw');halo=box.querySelector('.halo');gm=box.querySelector('.gm');if(!askMotion())motionOn();else DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')motionOn();}).catch(()=>{});setInterval(()=>{const a=screenX-winAt[0],b=screenY-winAt[1];winAt=[screenX,screenY];const v=Math.abs(a)>Math.abs(b)?a:b;if(vis&&Math.abs(v)>24)shook(v,-a);},70);lastBoo=Date.now()-15e4;{const r=rec();dress(shown(r),r.k||'w');}hands();twinHands();if(RM.matches)new MutationObserver(()=>paint(.001)).observe(spin,{attributes:true,attributeFilter:['class']});ready=true;setInterval(()=>{try{tick();}catch(e){console.error(e);}},700);addEventListener('resize',()=>{if(!vis)return;size();if(mode==='teach')return shut();if(mode==='idle'){x=clamp(x,left(),right());y=floor();draw();}});sync();},
- sync(){try{sync();}catch(e){console.error(e);}},merge,rec:()=>{try{return JSON.parse(localStorage.getItem(KEY));}catch{return null;}},on:()=>!localStorage.getItem(OFF),set,put,play:(n,v)=>({boo,peek,flip,tumble,game,attack,look,glide:async()=>{stop();mode='busy';await glide(v||0);rest();},at:()=>{stop();[x,y]=v;draw();},give:()=>present(v,'이걸 물고 왔어요!'),fetch:async()=>{stop();mode='away';carry(v);x=-w;y=innerHeight*.25;await fly(corner(),floor(),1500);carry(null);rest();present(v,'날아갔다가 이걸 물고 왔어요!');},dizzy:async()=>{stop();await dizzy();rest();}}[n]?.()),sulk:n=>sulk(n)};
+ sync(){try{sync();}catch(e){console.error(e);}},merge,rec:()=>{try{return JSON.parse(localStorage.getItem(KEY));}catch{return null;}},on:()=>!localStorage.getItem(OFF),set,put,play:(n,v)=>({tell:()=>{tell={...v,t:Date.now()};},boo,peek,flip,tumble,game,attack,look,glide:async()=>{stop();mode='busy';await glide(v||0);rest();},at:()=>{stop();[x,y]=v;draw();},give:()=>present(v,'이걸 물고 왔어요!'),fetch:async()=>{stop();mode='away';carry(v);x=-w;y=innerHeight*.25;await fly(corner(),floor(),1500);carry(null);rest();present(v,'날아갔다가 이걸 물고 왔어요!');},dizzy:async()=>{stop();await dizzy();rest();}}[n]?.()),sulk:n=>sulk(n)};
 })();
