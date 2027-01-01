@@ -44,7 +44,7 @@ button:focus-visible,#drop:focus-within{outline:3px solid var(--D);outline-offse
 <header><h1>정령 판별 <span>6성 전용</span></h1></header>
 
 <section><label id="drop"><input type="file" id="file" accept="image/*,video/*" multiple><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="8" width="36" height="28" rx="5"/><circle cx="14.5" cy="17.5" r="3"/><path d="m5 32 10-8 6 5 9-10 9 9"/></svg><span><b>사진이나 영상 넣기</b><span class="sub">사진 한 장은 바로 판별하고, 영상이나 여러 장은 한꺼번에 읽습니다.</span></span></label><details class="hw"><summary>영상으로 한꺼번에 넣는 방법</summary><ol class="how sub"><li>왕궁별채를 엽니다.</li><li>폰이나 PC의 화면 녹화를 켭니다.</li><li>6성 정령을 하나씩 눌러 상세 정보를 1초쯤 보여 줍니다.</li><li>녹화를 끝내고 그 영상을 여기에 넣습니다.</li></ol><p class="sub">기종과 화면 크기는 상관없습니다. 사진과 영상은 이 기기 안에서만 읽고 어디로도 보내지 않습니다.</p></details><div id="shot" aria-live="polite"></div></section>
-<section id="many" hidden></section><section><div class="top"><h2>직접 입력</h2><button id="reset">지우기</button></div><div id="in"></div></section>
+<section id="many" hidden></section><section><div class="top"><h2>직접 입력</h2><button type="button" class="rs">초기화</button></div><div id="in"></div></section>
 <section id="out" aria-live="polite"></section><section id="put" hidden></section>
 </main><script>
 (function(global){
@@ -343,7 +343,7 @@ const bindOpts=t=>`<option value="any">귀속 안 함</option>${T.map(x=>`<optio
 const bindOf=v=>v.startsWith('n:')?{boundBy:'name',boundName:v.slice(2),boundType:'any',boundElement:'any'}:{boundBy:'type',boundName:'',boundType:v.startsWith('t:')?v.slice(2):'any',boundElement:'any'};
 function putDraw(){const e=$('#put');if(!DVH||sl.includes('')){e.hidden=true;putMsg='';return;}e.hidden=false;const key=sl.join()+bonus;if(e.dataset.k!==key)putMsg='';e.dataset.k=key;const t=bindTo(sl,[0,1,2].map(v=>judge(sl,bonus,v)));
  e.innerHTML=`<h2>내 동굴에 넣기</h2>${bonus?'':'<p class="sub">부가 옵션을 고른 뒤 넣을 수 있습니다.</p>'}<label class="putl">귀속<select id="putb">${bindOpts(t)}</select></label><button id="putgo" class="putgo"${bonus?'':' disabled'}>동굴에 넣기</button><p class="sub" role="status">${putMsg}</p>`;
- $('#putgo').onclick=()=>{const r=DVH.addSpirit({...toBox(sl,bonus),...bindOf($('#putb').value),qty:1});putMsg=r;putDraw();};}
+ $('#putgo').onclick=async()=>{const x={...toBox(sl,bonus),...bindOf($('#putb').value),qty:1};if(!await DVH.spPut([{...x,look:shotLook}],y=>DVH.spiritCount(y)))return;const r=DVH.addSpirit(x);putMsg=r;putDraw();};}
 const mcv=document.createElement('canvas'),mcx=mcv.getContext('2d',{willReadFrequently:true}),scv=document.createElement('canvas'),scx=scv.getContext('2d',{willReadFrequently:true});scv.width=24;scv.height=16;
 const Many={list:[],hold:null,last:null,box:null,miss:0,small:0,seen:0,
  reset(){this.list=[];this.hold=this.last=this.box=null;this.miss=this.small=this.seen=0;},
@@ -365,36 +365,45 @@ const Many={list:[],hold:null,last:null,box:null,miss:0,small:0,seen:0,
   const c=document.createElement('canvas'),[x,y,w,h]=r.cut;c.width=208;c.height=Math.round(208*h/w);const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(src,x,y,w,h,0,0,c.width,c.height);
   const again=this.list.some(o=>this.same(o,r));this.list.push({...r,pic:c,again});return true;}};
 let run=0;
-const stat=(t,p)=>{const e=$('#many');e.hidden=false;e.innerHTML=`<h2>${t}</h2><div class="prog"><i style="width:${p||0}%"></i></div><p class="sub" style="margin-top:8px">지금까지 ${Many.list.length}마리를 읽었습니다.</p><button id="mstop" style="padding:0 16px;margin-top:10px">그만 읽기</button>`;$('#mstop').onclick=()=>{run++;manyShow();};};
-async function readVideo(f){const me=++run;Many.reset();$('#shot').innerHTML='';const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(f);v.src=u;stat('영상을 여는 중입니다');
+const look=s=>{if(!s)return '';let o='';for(let y=0;y<16;y+=2)for(let x=0;x<24;x+=2)for(let c=0;c<3;c++){const i=(y*24+x)*3+c;o+=String.fromCharCode((s[i]+s[i+3]+s[i+72]+s[i+75])>>2);}return btoa(o);};let shotLook='';
+window.SpiritLook=async f=>{const b=await createImageBitmap(f),M=Object.create(Many);M.reset();const r=M.frame(b,b.width,b.height);return look(r&&r.sig);};
+const RS='<button type="button" class="rs">초기화</button>';
+const stat=(t,p)=>{const e=$('#many');e.hidden=false;if(!$('#mstop')){e.innerHTML='<h2></h2><div class="prog"><i></i></div><p class="sub" style="margin-top:8px"></p><button id="mstop" style="padding:0 16px;margin-top:10px">그만 읽기</button>';$('#mstop').onclick=()=>{run++;manyShow();};}
+ e.children[0].textContent=t;e.querySelector('i').style.width=(p||0)+'%';e.children[2].textContent=`지금까지 ${Many.list.length}마리를 읽었습니다.`;};
+async function clip(f,M,live,say,doc){const v=(doc||document).createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(f);v.src=u;
  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('open'));setTimeout(()=>no(new Error('open')),20000);});
   if(!Number.isFinite(v.duration)){v.currentTime=1e7;await new Promise(r=>{v.ondurationchange=r;setTimeout(r,4000);});}
-  const D=Number.isFinite(v.duration)?v.duration:600,step=.2;stat('영상을 읽는 중입니다');let sh=0;
-  for(let t=.05;t<D;t+=step){if(me!==run)break;await new Promise(r=>{let d=0;const ok=()=>{if(!d){d=1;r();}};v.onseeked=ok;v.currentTime=t;setTimeout(ok,1500);});const r=Many.frame(v,v.videoWidth,v.videoHeight);Many.see(r,v);if(performance.now()-sh>250){sh=performance.now();stat('영상을 읽는 중입니다',t/D*100);await new Promise(r=>setTimeout(r));}}
- }catch(e){if(me===run){const m=$('#many');m.hidden=false;m.innerHTML='<h2>영상을 열지 못했습니다</h2><p class="sub">이 브라우저가 못 읽는 형식입니다. 아이폰에서 찍은 영상은 아이폰에서 바로 올리거나, 설정 > 카메라 > 포맷에서 "높은 호환성"을 고른 뒤 다시 녹화해 주세요.</p>';}return;}
- finally{URL.revokeObjectURL(u);v.removeAttribute('src');}
+  const D=Number.isFinite(v.duration)?v.duration:600,step=.2;say(0);let sh=0;
+  for(let t=.05;t<D;t+=step){if(!live())break;await new Promise(r=>{let d=0;const ok=()=>{if(!d){d=1;r();}};v.onseeked=ok;v.currentTime=t;setTimeout(ok,1500);});const r=M.frame(v,v.videoWidth,v.videoHeight);M.see(r,v);if(performance.now()-sh>250){sh=performance.now();say(t/D);await new Promise(r=>setTimeout(r));}}
+ }finally{URL.revokeObjectURL(u);v.onerror=null;v.removeAttribute('src');}}
+window.SpiritClip=async(f,o)=>{const M=Object.create(Many);M.reset();await clip(f,M,o.live,k=>o.say(k,M.list.length),o.doc);return {small:M.small,list:M.list.map(x=>({...toBox(x.s,x.bo),bonus:x.bo?toBox(x.s,x.bo).bonus:'',again:x.again,pic:x.pic,look:look(x.sig)}))};};
+async function readVideo(f){const me=++run;Many.reset();$('#shot').innerHTML='';stat('영상을 여는 중입니다');
+ try{await clip(f,Many,()=>me===run,k=>{if(me===run)stat('영상을 읽는 중입니다',k*100);});}
+ catch(e){if(me===run){const m=$('#many');m.hidden=false;m.innerHTML='<div class="top"><h2>영상을 열지 못했습니다</h2>'+RS+'</div><p class="sub">이 브라우저가 못 읽는 형식입니다. 아이폰에서 찍은 영상은 아이폰에서 바로 올리거나, 설정 > 카메라 > 포맷에서 "높은 호환성"을 고른 뒤 다시 녹화해 주세요.</p>';}return;}
  if(me===run)manyShow();}
+function clearAll(){run++;job++;Many.reset();const m=$('#many');m.hidden=true;m.innerHTML='';$('#shot').innerHTML='';sl=['','','',''];bonus='';need=[];putMsg='';shotLook='';draw();window.scrollTo({top:0,behavior:'smooth'});}
+document.addEventListener('click',e=>{if(e.target.closest('.rs'))clearAll();});
 async function readPhotos(L){const me=++run;Many.reset();$('#shot').innerHTML='';let i=0;for(const f of L){if(me!==run)return;stat('사진을 읽는 중입니다',i++/L.length*100);await new Promise(r=>setTimeout(r,20));try{const b=await createImageBitmap(f);Many.box=null;Many.see(Many.frame(b,b.width,b.height),b,true);}catch{}}if(me===run)manyShow();}
-async function manyShow(){const e=$('#many'),me=run;e.hidden=false;if(!Many.list.length){e.innerHTML=`<h2>정령을 찾지 못했습니다</h2><p class="sub">${Many.small?'옵션이 4칸인 6성 정령만 넣을 수 있습니다. ':''}정령을 눌렀을 때 나오는 상세 정보 화면이 잘리지 않게 찍어 주세요.</p>`;return;}
- e.innerHTML='<h2>등급을 매기는 중입니다</h2>';const cnt={};
- for(const x of Many.list){await new Promise(r=>setTimeout(r));if(me!==run)return;const J=[0,1,2].map(v=>judge(x.s,x.bo,v)),t=J.reduce((a,b)=>b.good&&!a.good?b:a);x.nm=J[0].name;x.good=t.good;x.u=use(x.s).split('|')[0];x.g=x.u&&!t.good?x.u.split('용으로')[0]+'용 추천':t.g;x.t=bindTo(x.s,J);const k=x.key;cnt[k]=(cnt[k]||0)+1;x.have=DVH?DVH.spiritCount(toBox(x.s,x.bo))>=cnt[k]:false;}
- const N=Many.list.length;e.innerHTML=`<h2>정령 ${N}마리를 읽었습니다</h2><p class="sub">그림과 옵션이 맞는지 보고 넣어 주세요. 똑같은 정령이 연달아 있었다면 개수를 고쳐 주세요.${Many.small?' 6성이 아닌 정령은 뺐습니다.':''}</p>${Many.list.map((x,i)=>`<div class="manyrow" data-n="${i}"><input type="checkbox" aria-label="${i+1}번째 정령 넣기"${x.again||x.have||!x.bo?'':' checked'}><span class="pc"></span><div><b>${x.nm} <span class="${x.good||x.u?'g1':'sub'}">${x.g}</span></b><span>${x.s.map(lab).join(' ')} ${x.bo?lab(x.bo):''}</span>${x.again||x.have||!x.bo?`<p class="sub">${!x.bo?'부가 옵션을 읽지 못했습니다. 사진 한 장으로 다시 넣어 주세요.':x.have?'동굴에 이미 있습니다.':'앞에서 읽은 정령과 똑같습니다.'}</p>`:''}<select aria-label="귀속">${bindOpts(x.t)}</select></div><input type="number" min="1" max="99" value="1" aria-label="개수"></div>`).join('')}<button id="mput" class="putgo"></button><p class="sub" role="status" id="mmsg"></p>`;
+async function manyShow(){const e=$('#many'),me=run;e.hidden=false;if(!Many.list.length){e.innerHTML=`<div class="top"><h2>정령을 찾지 못했습니다</h2>${RS}</div><p class="sub">${Many.small?'옵션이 4칸인 6성 정령만 넣을 수 있습니다. ':''}정령을 눌렀을 때 나오는 상세 정보 화면이 잘리지 않게 찍어 주세요.</p>`;return;}
+ if(!$('#mput'))e.innerHTML='<h2>등급을 매기는 중입니다</h2>';
+ for(const x of Many.list){await new Promise(r=>setTimeout(r));if(me!==run)return;const J=[0,1,2].map(v=>judge(x.s,x.bo,v)),t=J.reduce((a,b)=>b.good&&!a.good?b:a);x.nm=J[0].name;x.good=t.good;x.u=use(x.s).split('|')[0];x.g=x.u&&!t.good?x.u.split('용으로')[0]+'용 추천':t.g;x.t=bindTo(x.s,J);x.have=DVH?DVH.spDup({...toBox(x.s,x.bo),look:look(x.sig)},DVH.spiritCount(toBox(x.s,x.bo))):false;}
+ const N=Many.list.length;e.innerHTML=`<div class="top"><h2>정령 ${N}마리를 읽었습니다</h2>${RS}</div><p class="sub">그림과 옵션이 맞는지 보고 넣어 주세요. 똑같은 정령이 연달아 있었다면 개수를 고쳐 주세요.${Many.small?' 6성이 아닌 정령은 뺐습니다.':''}</p><div class="allck"><button type="button" data-ck="1">모두 체크</button><button type="button" data-ck="">모두 해제</button></div>${Many.list.map((x,i)=>`<div class="manyrow" data-n="${i}"><input type="checkbox" aria-label="${i+1}번째 정령 넣기"${x.bo?' checked':''}><span class="pc"></span><div><b>${x.nm} <span class="${x.good||x.u?'g1':'sub'}">${x.g}</span></b><span>${x.s.map(lab).join(' ')} ${x.bo?lab(x.bo):''}</span>${x.again||x.have||!x.bo?`<p class="sub">${!x.bo?'부가 옵션을 읽지 못했습니다. 사진 한 장으로 다시 넣어 주세요.':x.have?'동굴에 이미 있습니다.':'앞에서 읽은 정령과 똑같습니다.'}</p>`:''}<select aria-label="귀속">${bindOpts(x.t)}</select></div><input type="number" min="1" max="99" value="1" aria-label="개수"></div>`).join('')}<button id="mput" class="putgo"></button><p class="sub" role="status" id="mmsg"></p>`;
  e.querySelectorAll('.pc').forEach((p,i)=>p.append(Many.list[i].pic));const R=[...e.querySelectorAll('.manyrow')],ct=()=>{const n=R.filter(r=>r.children[0].checked).length;$('#mput').textContent=n?`${n}마리 동굴에 넣기`:'넣을 정령을 골라 주세요';$('#mput').disabled=!n;};ct();R.forEach(r=>{r.children[0].onchange=ct;if(!Many.list[+r.dataset.n].bo)r.children[0].disabled=true;});
- $('#mput').onclick=()=>{let n=0;const L=[];R.forEach(r=>{if(!r.children[0].checked)return;const x=Many.list[+r.dataset.n];n++;L.push({...toBox(x.s,x.bo),...bindOf(r.querySelector('select').value),qty:Math.max(1,+r.children[3].value||1)});});if(!DVH.addSpirits(L))return;R.forEach(r=>r.children[0].checked=false);ct();$('#mmsg').textContent=`${n}마리를 동굴에 넣었습니다. 잠식된 요르문간드와 길드전에서 바로 쓸 수 있습니다.`;};
+ e.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{R.forEach(r=>{const c=r.children[0];if(!c.disabled)c.checked=!!b.dataset.ck;});ct();});
+ $('#mput').onclick=async()=>{let n=0;const L=[];R.forEach(r=>{if(!r.children[0].checked)return;const x=Many.list[+r.dataset.n];n++;L.push({...toBox(x.s,x.bo),...bindOf(r.querySelector('select').value),qty:Math.max(1,+r.children[3].value||1),look:look(x.sig)});});const O=await DVH.spPut(L,x=>DVH.spiritCount(x));if(!O)return;if(!O.length){ct();$('#mmsg').textContent='모두 이미 있는 정령이라 넣지 않았습니다.';return;}n=O.length;if(!DVH.addSpirits(O.map(({look,...x})=>x)))return;R.forEach(r=>r.children[0].checked=false);ct();$('#mmsg').textContent=`${n}마리를 동굴에 넣었습니다. 잠식된 요르문간드와 길드전에서 바로 쓸 수 있습니다.`;};
  e.scrollIntoView({block:'start',behavior:'smooth'});}
 function took(L){L=[...L];const v=L.find(f=>f.type.startsWith('video/')||/\.(mp4|mov|webm|mkv)$/i.test(f.name));if(v)return readVideo(v);const p=L.filter(f=>f.type.startsWith('image/'));$('#many').hidden=true;run++;if(p.length>1)return readPhotos(p);photo(p[0]);}
 window.__mod={go(){},Many,took,refresh(){putMsg='';putDraw();if($('#mput'))manyShow();}};
 {const m=document.querySelector('main'),S=[...m.children].filter(x=>x.tagName==='SECTION'),w=(c,L)=>{const d=document.createElement('div');d.className=c;m.append(d);d.append(...L);};const rule=S.find(x=>x.classList.contains('rule'));w('lt',[S[0],S[2]]);w('rt',[$('#out'),$('#put')]);if(rule)m.append(rule);}window.claude?.hot?.snapshot(()=>({sl,bonus,op}));const start=d=>{if(Array.isArray(d?.op))op=d.op.filter(v=>BASE[v]);if(Array.isArray(d?.sl)&&d.sl.length===4&&d.sl.every(x=>!x||OPT.includes(x))&&!sl.some(Boolean)){sl=d.sl;bonus=ST.includes(d.bonus)?d.bonus:"";}draw();};
-let job=0;async function photo(f){if(!f)return;const me=++job,s=$('#shot');s.innerHTML='<p class="sub">사진을 읽는 중입니다.</p>';sl=['','','',''];bonus='';need=[];draw();await new Promise(r=>setTimeout(r,30));
+let job=0;async function photo(f){if(!f)return;shotLook='';SpiritLook(f).then(v=>{if(me===job)shotLook=v;}).catch(()=>{});const me=++job,s=$('#shot');s.innerHTML='<p class="sub">사진을 읽는 중입니다.</p>';sl=['','','',''];bonus='';need=[];draw();await new Promise(r=>setTimeout(r,30));
   const r=await SpiritShot.readFile(f);if(me!==job)return;s.innerHTML='';const p=document.createElement('p');
   if(!r.raw){need=[];p.className='warn';p.textContent=r.sig?'옵션 4칸을 찾지 못했습니다. 정령 상세 정보 화면이나 뽑기 카드 화면을 자르지 말고 넣거나, 아래에서 직접 골라 주세요.':'사진을 열지 못했습니다. 다른 사진을 넣거나 직접 골라 주세요.';s.append(p);return;}
-  s.append(r.thumb);
+  s.append(r.thumb);s.insertAdjacentHTML('beforeend',RS);
   if(r.raw.slots[3].empty){p.className='warn';p.textContent='옵션이 4칸이 아닙니다. 6성 정령 사진만 판별할 수 있습니다.';s.append(p);return;}
   sl=r.set.slots.map(x=>x.stat&&x.mode?{hp:'H',atk:'A',def:'D'}[x.stat]+(x.mode==='pct'?'%':'+'):'');bonus={hp40:'H',atk10:'A',def10:'D'}[r.set.bonus]||'';need=[0,1,2,3].filter(i=>!sl[i]);if(!bonus)need.push(4);
   p.className=need.length||r.raw.small?'warn':'sub';p.textContent=need.length?`${need.map(i=>i===4?'부가 옵션':i+1+'옵').join(', ')}을 확실히 읽지 못했습니다. 아래에서 골라 주세요.`:r.raw.small?'사진이 작아 잘못 읽었을 수 있습니다. 아래 옵션이 사진과 같은지 확인해 주세요.':'읽은 옵션이 사진과 다르면 아래에서 고쳐 주세요.';s.append(p);draw();
   if(!sl.includes(''))$('#out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#put,#many'))return;const d=b.dataset;let k;
-  if(b.id==='reset'){job++;sl=['','','',''];bonus='';need=[];$('#shot').innerHTML='';draw();return;}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#put,#many,.rs'))return;const d=b.dataset;let k;
   if(d.o){sl[+d.i]=sl[+d.i]===d.o?'':d.o;k=`[data-i="${d.i}"][data-o="${d.o}"]`;}else{bonus=bonus===d.b?'':d.b;k=`[data-b="${d.b}"]`;}draw();$(k).focus({preventScroll:true});});
 document.addEventListener('toggle',e=>{const v=+e.target.dataset.lv;op=op.filter(x=>x!==v);if(e.target.open)op.push(v);},true);
 $('#file').addEventListener('change',e=>{took(e.target.files);e.target.value='';});

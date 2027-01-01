@@ -59,7 +59,7 @@ const hasDragon=(v,d)=>v.dragons.some(x=>NM.get(nk(x.name))===d||nk(x.name)===nk
 function addDragon(d){const v=getInv();if(!['공방','체방','체공','공격','방어','체력','공각'].includes(d[3])){toast('이 용은 팀에 쓸 수 없는 타입이에요.');return false;}if(hasDragon(v,d))return true;if(!gate({fn:()=>{addDragon(d);mods.dex?.api?.refresh?.();},why:`로그인하면 ${eul(d[1])} 동굴에 넣어요.`}))return false;v.dragons.push({id:v.nextId++,name:d[1],type:d[3]==='공각'?'공각':d[3]+'형',element:d[2]==='빛'?'light':d[2]==='어둠'?'dark':'neutral',qty:1});setInv(v);pull();toast(`${eul(d[1])} 동굴에 넣었어요`);return true;}
 function dropDragon(d){if(!on)return;const v=getInv(),n=v.dragons.length;v.dragons=v.dragons.filter(x=>NM.get(nk(x.name))!==d);if(v.dragons.length!==n){setInv(v);pull();toast(`${eul(d[1])} 동굴에서 뺐어요`);}}
 // 길드전 화면과 맞추기
-function pull(){const G=mods.guild?.api;if(!G||busySync||!G.ok()||G.busy())return;const g=G.g();if(!g.main)return;const J=mods.jorm?.api;if(J&&J.busy())return;busySync=true;
+function pull(){const G=mods.guild?.api;if(!G||busySync||!G.ok())return;const late=()=>{clearTimeout(pull.t);pull.t=setTimeout(pull,1000);};if(G.busy())return late();const g=G.g();if(!g.main)return;const J=mods.jorm?.api;if(J&&J.busy())return late();busySync=true;
  try{const v=getInv(),r=Spec.sync(v,g,G.dex);if(r.dir){G.setLink(JSON.parse(JSON.stringify(r.link)));if(r.dir!=='g')setInv(v);if(r.dir!=='s')G.apply();}}catch(e){console.error(e);bar('동굴과 길드전을 맞추지 못했어요. 새로고침해 주세요.');}finally{busySync=false;}}
 
 // 동굴이 비었을 때 알리는 줄. 요르문간드, 길드전, 콜로세움이 같은 것을 화면 맨 위에 쓴다
@@ -70,13 +70,24 @@ function blankNote(){const x=VIEWS[cur],M=x&&mods[x.m],a=M?.api;if(!a||x.m!=='jo
  d.documentElement.classList.toggle('nonum',num);d.documentElement.classList.toggle('nogear',!!t);const o=d.getElementById('dvNone');if(o&&t&&o.dataset.t===x.p+t)return;o?.remove();if(!t||!at)return;const e=d.createElement('div');e.id='dvNone';e.dataset.t=x.p+t;e.innerHTML=NONE(t);e.querySelector('button').onclick=()=>go('box/inv');at.before(e);}
 // 안쪽 화면에 열어 둔 창은 다른 메뉴로 갈 때 닫는다. 계산이 도는 창은 그대로 둔다
 function shutIn(){for(const k in mods)try{const d=mods[k].el.contentDocument,w=d.defaultView;for(const e of d.querySelectorAll('dialog[open]'))if(e.id!=='top-progw')e.close();if([...d.querySelectorAll('.formation-modal,.board-full')].some(e=>!e.hidden&&!e.classList.contains('hidden')))d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));}catch{}}
-window.DVHost={none:NONE,
+const spKey=x=>JSON.stringify([x.slots.map(q=>[q.stat,q.mode]),x.bonus]),looks=()=>{const o=jget('dv-sp-look',{});return me&&o.u===me.uid&&o.m||{};},alike=(a,b)=>{const p=atob(a),q=atob(b);if(p.length!==q.length)return true;let t=0;for(let i=0;i<p.length;i++)t+=Math.abs(p.charCodeAt(i)-q.charCodeAt(i));return t/p.length<10;};
+const spAsk=(n,all)=>new Promise(r=>{const d=$('#dlg');d.innerHTML=`<p>옵션이 정확히 똑같은 정령이 ${all>1?n+'마리 ':''}있습니다. 그대로 넣으시겠습니까?</p><div class="acts up"><button class="b p" value="1">그대로 넣기</button>${n<all?'<button class="b" value="2">똑같은 것만 빼고 넣기</button>':''}<button class="b" value="">취소</button></div>`;const end=v=>{d.onclick=d.oncancel=null;r(v);};d.onclick=e=>{const b=e.target.closest('button');if(b){d.close();end(b.value);}};d.oncancel=()=>end('');d.showModal();});
+window.DVHost={none:NONE,colSet(){go('set');spot('set','컬렉션');},
  ready(m){const x=mods[m];if(!x)return;x.api=x.el.contentWindow.__mod;x.wait?.remove();x.wait=null;if(m==='guild')pull();menu();if(x.want){const t=x.want;x.want=null;x.api.go(t);}setTimeout(blankNote,60);},
  changed(){clearTimeout(DVHost.t);DVHost.t=setTimeout(()=>{pull();week();blankNote();},900);},
  tab(m,t){if(!mods[m]||mods[m].el.hidden||mods[m].want||$('#frames').hidden)return;const x=Object.values(VIEWS).find(v=>v.m===m&&v.t===t);if(!x||x.p===cur||(x.need&&!open(x.need)))return;cur=x.p;try{history.replaceState(null,'','#'+cur);}catch{}menu();setTimeout(blankNote,60);},
  squad(){if(me&&(cur.startsWith('jorm/')||cur==='box/inv'))menu();},
  lock(){toast('잠긴 기능이에요');},
  // 길드전 정령 분석에서 넣은 사진을 정령 판별 화면의 읽기 기능으로 읽는다
+ // 정령 그림과 이름이 보이는 부분의 생김새를 이 기기에만 적어 두고, 옵션이 같은 정령을 넣을 때 정말 같은 정령인지 견준다
+ async spiritLook(f){try{const had=!!mods.spirit,M=await load('spirit');if(!had){M.el.hidden=true;if(M.wait)M.wait.hidden=true;}await until(()=>M.el.contentWindow?.SpiritLook);return await M.el.contentWindow.SpiritLook(f);}catch{return '';}},
+ spDup(x,q,B){const K=looks()[spKey(x)]||[],hit=y=>!x.look||!y||alike(x.look,y);return q>0&&(!x.look||K.length<q||K.some(hit))||!!B&&B.some(hit);},
+ // 넣기 직전에 부른다. 넣을 것만 돌려주고, 취소하면 null
+ async spPut(L,have){const S={},d=L.map(x=>{const B=S[spKey(x)]||(S[spKey(x)]=[]),h=DVHost.spDup(x,have(x),B);B.push(x.look||'');return h;}),n=d.filter(Boolean).length;let out=L;
+  if(n){const a=await spAsk(n,L.length);if(!a)return null;if(a==='2')out=L.filter((x,i)=>!d[i]);}
+  if(me){const m=looks();for(const x of out){if(!x.look)continue;const k=spKey(x);m[k]=[...(m[k]||[]),...Array(Math.min(9,x.qty||1)).fill(x.look)].slice(-12);}const e=Object.entries(m).slice(-400);jset('dv-sp-look',{u:me.uid,m:Object.fromEntries(e)});}
+  return out;},
+ async readClip(f,o){const had=!!mods.spirit,M=await load('spirit');if(!had){M.el.hidden=true;if(M.wait)M.wait.hidden=true;}await until(()=>M.el.contentWindow?.SpiritClip);return M.el.contentWindow.SpiritClip(f,o);},
  async readSpirit(f){const had=!!mods.spirit,M=await load('spirit');if(!had){M.el.hidden=true;if(M.wait)M.wait.hidden=true;}await until(()=>M.el.contentWindow?.SpiritShot);return M.el.contentWindow.SpiritShot.readFile(f);},
  // 길드에 막 가입했을 때: 도우미가 닉네임 칸을 짚어 준다
  joined(){DVPet.play('tell',{k:'join',p:'box/mine'});},admin:()=>admin,
@@ -232,6 +243,7 @@ function settings0(){if(!on){$('#page').innerHTML=`<div class="narrow"><h2>계�
  $('#page').innerHTML=`<div class="narrow">
  <h2>계정</h2><div class="row"><div><b>${esc(id)}</b>${okd()?OKB:''}<div class="mute">${admin?'관리자':okd()?Object.keys(TIER).filter(open).map(k=>TIER[k]).join(', ')+' 기능을 쓸 수 있어요':'기본 계정'}</div></div><div class="acts"><button class="b s" id="nm">아이디 바꾸기</button><button class="b s" id="pw">비밀번호 바꾸기</button><button class="b s" id="out">로그아웃</button></div></div>
  <div class="row"><div>부계 설정<div class="mute">부계마다 길드전 용과 장비를 따로 저장하고 바꿔 가며 볼 수 있어요. 동굴은 본계와 연결돼요.</div></div><button class="b s" id="pf">부계 관리</button></div>
+  <div class="row colset"><div>컬렉션<div class="mute">모든 용에 더해지는 수치예요. 길드전과 콜로세움 계산에 쓰여요.<span id="colw"></span></div></div><div class="col3">${['체력','공격','방어'].map((n,q)=>`<label>${n}<input type="number" inputmode="numeric" min="0" step="1" data-col="${q}" disabled></label>`).join('')}</div></div>
  <h2>기록</h2><div class="row"><div>내 현황<div class="mute">최근 전투 결과와 기록, 내 용, 이번 주 버프를 모아 봐요.</div></div><button class="b s" data-go="my">보기</button></div>
   <h2>화면</h2><div class="row"><div>밝기</div><div class="acts"><button class="b s" data-th="light">밝게</button><button class="b s" data-th="dark">어둡게</button></div></div>
   <div class="row"><div>용 도우미<div class="mute">처음 가는 화면을 설명해 주는 친구예요.</div></div><button class="b s" id="pet1">${DVPet.on()?'쉬게 하기':'다시 부르기'}</button></div>
@@ -244,8 +256,15 @@ function settings0(){if(!on){$('#page').innerHTML=`<div class="narrow"><h2>계�
  $('#out').onclick=async()=>{await cloudSave();if(localStorage.getItem('dv-dirty')&&!await ask('아직 계정에 저장하지 못한 내용이 있어요. 로그아웃하면 사라져요.','그래도 로그아웃'))return;try{await mods.guild?.api?.save();}catch{}await A.signOut();};
  $('#pf').onclick=()=>raw('guild','u');$('#dj').onclick=()=>raw('jorm','data');$('#dg').onclick=()=>raw('guild','s');$('#pw').onclick=changePw;$('#nm').onclick=changeId;$('#qa').onclick=()=>window.open('https://open.kakao.com/o/sjgtEe4h','_blank','noopener,noreferrer');$('#tr').onclick=async()=>{await go('jorm/team');const M=mods.jorm;try{await until(()=>M.api);M.api.tour();}catch(e){toast(ERR(e));}};
  $('#page').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>theme(b.dataset.th));
- $('#bk').onclick=backup;$('#rs').onclick=()=>$('#rf').click();$('#rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await restore(await f.text());};if(admin){$('.adf').ontoggle=e=>jset('dv-adf',e.target.open?1:0);adminView();$('#mu').onclick=()=>$('#mf').click();$('#mf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await upMods(f);};}}
-async function upMods(f){try{const o=JSON.parse(await f.text());if(o.app!=='dv-modules')throw new Error('기능 코드 파일이 아니에요.');if(!await ask('이 파일로 잠식된 요르문간드, 길드전, 콜로세움 기능을 바꿀까요? 모든 계정에 바로 적용돼요.','올리기'))return;for(const [n,P] of Object.entries(o.m)){for(let i=0;i<P.length;i++){await F.doc(`modules/${n}/parts/${i}`).set({d:P[i]});toast(`올리는 중이에요 (${n} ${i+1}/${P.length})`);}await F.doc('modules/'+n).set({n:P.length,t:o.t});}toast('기능 코드를 올렸어요');}catch(e){toast(ERR(e));}}
+ colView();$('#bk').onclick=backup;$('#rs').onclick=()=>$('#rf').click();$('#rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await restore(await f.text());};if(admin){$('.adf').ontoggle=e=>jset('dv-adf',e.target.open?1:0);adminView();$('#mu').onclick=()=>$('#mf').click();$('#mf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await upMods(f);};}}
+// 컬렉션 수치: 설정에서만 바꾼다. 길드전 세팅 안에 부계마다 따로 저장된다
+const guildReady=async()=>{const had=!!mods.guild,M=await load('guild');if(!had){M.el.hidden=true;if(M.wait)M.wait.hidden=true;}await until(()=>M.api?.ok());return M.api;};
+async function colView(){const L=[...$('#page').querySelectorAll('[data-col]')],here=()=>L[0]?.isConnected;if(!L.length)return;let c=[240,60,60],w='';
+ try{const d=await guildDoc(),p=d?.prof,v=(d?.a?.col||[]).map(Number);if(v.length===3&&v.every(Number.isFinite))c=v;if(p?.list?.length>1)w=(p.list.find(x=>x.id===p.cur)||{}).n||'본계';}catch(e){if(here())toast(ERR(e));return;}
+ if(!here())return;if(w)$('#colw').textContent=` 지금 계정은 ${w}이고, 부계마다 따로 저장돼요.`;
+ L.forEach((e,i)=>{e.value=c[i];e.disabled=false;e.onfocus=()=>e.select();e.onkeydown=k=>{if(k.key==='Enter')e.blur();};e.onchange=()=>{const n=Math.round(+e.value);if(e.value===''||!(n>=0&&n<=99999)){e.value=c[i];return toast('0부터 99999까지 넣어 주세요');}e.value=n;if(c[i]===n)return;c[i]=n;colSave(i,n);};});}
+let colQ={},colBusy=false;async function colSave(i,n){colQ[i]=n;if(colBusy)return;colBusy=true;const u=me?.uid;toast('저장하는 중이에요…');
+ try{const G=await guildReady();while(Object.keys(colQ).length){if(me?.uid!==u)throw new Error('계정이 바뀌어서 저장하지 않았어요.');const q=colQ;colQ={};const v=G.col();for(const k in q)v[k]=q[k];G.col(v);await G.save();}toast('컬렉션 수치를 저장했어요');}catch(e){colQ={};toast(ERR(e));if(cur==='set')colView();}colBusy=false;}async function upMods(f){try{const o=JSON.parse(await f.text());if(o.app!=='dv-modules')throw new Error('기능 코드 파일이 아니에요.');if(!await ask('이 파일로 잠식된 요르문간드, 길드전, 콜로세움 기능을 바꿀까요? 모든 계정에 바로 적용돼요.','올리기'))return;for(const [n,P] of Object.entries(o.m)){for(let i=0;i<P.length;i++){await F.doc(`modules/${n}/parts/${i}`).set({d:P[i]});toast(`올리는 중이에요 (${n} ${i+1}/${P.length})`);}await F.doc('modules/'+n).set({n:P.length,t:o.t});}toast('기능 코드를 올렸어요');}catch(e){toast(ERR(e));}}
 async function raw(m,t){$('#page').hidden=true;$('#frames').hidden=false;for(const k in mods){mods[k].el.hidden=k!==m;if(mods[k].wait)mods[k].wait.hidden=k!==m;}const M=await load(m);if(M.api){if(t)M.api.go(t);}else M.want=t;return M;}
 const until=async(f,ms=20000)=>{const t=Date.now();while(!f()){if(Date.now()-t>ms)throw new Error('불러오는 데 너무 오래 걸려요. 다시 해 주세요.');await new Promise(r=>setTimeout(r,120));}};
 function theme(t){localStorage.setItem('dv-theme',t);localStorage.setItem('midgard-theme',t);document.documentElement.dataset.theme=t;for(const m in mods)try{mods[m].el.contentDocument.documentElement.dataset.theme=t;}catch{}}
@@ -289,9 +308,9 @@ async function adminView(){const e=$('#adm');if(!e)return;try{const [G,mates]=aw
 
 // ---- 용과 기능 찾기 ----
 // [갈 곳, 이름, 함께 찾을 말]. 이름은 메뉴에서 가져오고, 메뉴 이름만으로 찾기 어려운 것은 여기에 말을 더한다
-const MORE={'box/inv':'장비 젬 장신구 펜던트 물약 사진 인벤토리 보유','box/spirit':'정령 옵션 영상','box/sa':'정령 추천','box/bb':'버프 비교','box/mine':'콜렉션 닉네임 스펙 내용','jorm/team':'잠욜문 배치 프리셋 편성 1군 2군','jorm/opt':'잠욜문 장비 추천 요새 버프','jorm/battle':'전투 피해','jorm/growth':'육성 추천 비용','jorm/peak':'고점 탐색 목표 장비','war/atk':'길전 최적화 공격팀 비벨','war/road':'길전 배치판 방어 EVAL 상대','war/three':'3vs3 승률','war/gm':'길드 가입 길드장 코드','war/gdr':'길드드래곤','war/week':'버프 너프','colo/solo':'결투','colo/tag':'결투','colo/tour':'결투',arena:'도우미 대결 점수 순위',dex:'용 능력치 초월등급'};
+const MORE={'box/inv':'장비 젬 장신구 펜던트 물약 사진 인벤토리 보유','box/spirit':'정령 옵션 영상','box/sa':'정령 추천','box/bb':'버프 비교','box/mine':'닉네임 스펙 내용','jorm/team':'잠욜문 배치 프리셋 편성 1군 2군','jorm/opt':'잠욜문 장비 추천 요새 버프','jorm/battle':'전투 피해','jorm/growth':'육성 추천 비용','jorm/peak':'고점 탐색 목표 장비','war/atk':'길전 최적화 공격팀 비벨','war/road':'길전 배치판 방어 EVAL 상대','war/three':'3vs3 승률','war/gm':'길드 가입 길드장 코드','war/gdr':'길드드래곤','war/week':'버프 너프','colo/solo':'결투','colo/tag':'결투','colo/tour':'결투',arena:'도우미 대결 점수 순위',dex:'용 능력치 초월등급'};
 // 화면 안의 세부 기능: 주소|이름|함께 찾을 말|그 화면에서 짚어 줄 글자(없으면 화면만 연다)
-const FEATS=`box/inv|사진으로 추가|스크린샷 캡처 인식 장비 자동 입력|사진으로 추가
+const FEATS=`box/inv|사진·영상으로 추가|사진으로 추가 스크린샷 캡처 동영상 녹화 인식 장비 정령 자동 입력|사진·영상으로 추가
 box/inv|목표 장비|고점 가상 장비|목표 장비
 box/inv|젬 넣기|보석 공격젬 체력젬 방어젬|젬
 box/inv|장신구 넣기|깃털 발톱 악세|장신구
@@ -302,7 +321,7 @@ box/spirit|정령 영상으로 한꺼번에 넣기|동영상 녹화 사진|영�
 box/spirit|정령 직접 입력|옵션 손으로|직접 입력
 box/mine|본계 부계 바꾸기|계정 전환|계정:
 box/mine|예비 정령·장비|여분|예비 정령 · 장비
-box/mine|콜렉션 넣기|컬렉션 도감 효과|콜렉션
+set|컬렉션 수치 바꾸기|콜렉션 도감 효과 체력 공격력 방어력|컬렉션
 jorm/team|세팅 한눈에 보기|전체 표|세팅 한눈에 보기
 jorm/team|배치|자리 진형 탱커 딜러|배치
 jorm/opt|요새 버프 입력|성채 버프|요새 버프 입력
@@ -329,7 +348,7 @@ war/gdr|길드 드래곤 스킬 조합|티어표 길드용|길드 드래곤 스�
 war/gdr|길드 젬 보유량|보석|길드 젬 보유량
 war/week|다음 주 버프·너프|예고|다음 주 버프
 colo/solo|콜로세움 최고 장비라면|고점 가상|최고 장비라면
-colo/solo|용 등급과 콜렉션 바꾸기|컬렉션 강림 초월|용 등급과 콜렉션
+colo/solo|콜로세움 용 등급 바꾸기|강림 초월|용 등급 바꾸기
 arena|도우미 스탯 올리기|포인트 체력 공격력 방어력|체력
 arena|아레나 랭킹|순위 점수 등수|랭킹
 arena|아레나 티어 보기|등급 아이언 브론즈|티어 보기
@@ -411,7 +430,7 @@ function watch(u){unWeek?.();unWeek=F.doc('site/week').onSnapshot(d=>{clearInter
 function leave(){DVArena.reset();localStorage.removeItem('dv-week');localStorage.removeItem('dv-week0');unWeek?.();unWeek=null;clearInterval(weekT);unGrant?.();unGrant=null;for(const m in mods){mods[m].el.remove();mods[m].wait?.remove();}mods={};clearTimeout(saveT);cloud={t:0,ok:false,h:''};grant={};admin=false;on=false;id='';after=null;bar('');}
 const again=()=>{if(!shown)return;if(cur==='home'){const y=$('#page').scrollTop;menu();home();$('#page').scrollTop=y;}else if(cur==='set')go('set');else menu();};
 async function start(u){const was=me;if(was&&(!u||u.uid!==was.uid))leave();me=u;
- if(!u){ready=true;forget(LOCKED);if(localStorage.getItem('dv-uid')){wipe();localStorage.removeItem('dv-uid');localStorage.removeItem('dv-dirty');}
+ if(!u){ready=true;forget(LOCKED);if(localStorage.getItem('dv-uid')){wipe();localStorage.removeItem('dv-uid');localStorage.removeItem('dv-sp-look');localStorage.removeItem('dv-dirty');}
   if(was){go('home');toast('로그아웃했어요');}else{const a=after;after=null;again();if(a)gate(a);}return;}
  try{const [d,g,a]=await Promise.all([F.doc('users/'+u.uid).get(),F.doc('access/'+u.uid).get().catch(()=>null),F.doc('admins/'+u.uid).get().catch(()=>null)]);id=d.exists&&d.data().id||pendId||dec(u.email.replace(DOM,''));pendId='';grant=g&&g.exists?g.data():{};admin=!!(a&&a.exists);forget(['colo_basic']);forget(LOCKED.filter(n=>n!==codeOf(n.split('_')[0])||n==='colo_full'&&!open('colo')));
   try{const r=F.doc('ids/'+id);if(!(await r.get()).exists)await r.set({uid:u.uid,e:u.email});}catch{}

@@ -16,3 +16,4 @@ h2,.rule b{font-size:18px}.rule b{font-size:16px}.sub{font-size:14.5px}
 .nog{margin-top:14px;padding:0 4px;font-size:14.5px;color:var(--mt);line-height:1.7}.nog b{display:block;font-weight:600}.nog span{margin-right:12px;white-space:nowrap}
 .c.flat{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:16px 18px}
 @media(max-width:860px){.useb{padding:18px 20px}.useb b{font-size:23px}.useb span{font-size:16.5px}}
+.rs{flex:none;padding:0 16px;min-height:44px;border-radius:12px;font-weight:600}#many .top{display:flex;align-items:center;justify-content:space-between;gap:12px}#shot .rs{display:block;margin:10px 0 4px}.allck{display:flex;gap:8px;margin:12px 0}.allck button{padding:0 16px;min-height:44px;border-radius:12px;font-weight:600}

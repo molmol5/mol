@@ -231,3 +231,6 @@ html:has(#app.typ),html:has(#app.typ) body{overflow:auto}@media(max-width:860px)
 .hbar{display:none}@media(max-width:860px){.land .hbar{position:absolute;inset:0 0 auto;height:58px;z-index:5;display:flex;align-items:center;gap:4px;padding:10px 16px 4px;background:#160d1a;color:#fff}.hbar .mol{margin-right:auto;flex:none}#app.inbar #side{display:none}}
 /* 휴대폰 아래 메뉴: 도감은 빼고 여섯 칸을 같은 너비로 나눈다 */
 @media(max-width:860px){#main .low,.land #main .low{flex:1 1 0;min-width:0;padding:0}#main .low[data-go=dex]{display:none}}
+/* 설정의 컬렉션 수치 */
+.col3{display:grid;grid-template-columns:repeat(3,92px);gap:8px;flex:none}.col3 label{font-size:13.5px;color:var(--mute)}.col3 input{display:block;width:100%;height:44px;margin-top:3px;border:0;border-radius:11px;background:var(--field);color:var(--ink);text-align:center;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}.col3 input::-webkit-inner-spin-button{appearance:none}.col3 input:disabled{opacity:.5}@media(max-width:860px){.colset{flex-wrap:wrap}.colset>div{flex:1 1 100%}.col3{grid-template-columns:repeat(3,1fr)}}
+dialog .acts.up{grid-auto-flow:row;gap:8px}

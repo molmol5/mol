@@ -28,7 +28,8 @@ function gain(me,o){const q=o.p-me.p;return {w:Math.round(20+clamp(q/12,-19,12))
 // ---- 서버 기록 ----
 let H,S=null,el=null;
 const dayNo=()=>Math.floor((Date.now()+324e5)/864e5),col=()=>H.F.collection('arena'),mineRef=()=>H.F.doc('arena/'+H.uid()),used=m=>m&&m.q===dayNo()?m.m:0,leftN=()=>Math.max(0,DAY-used(S.me));
-function look(){const r=DVPet.rec1(),t=DVPet.stat(r),w=DVPet.worn();return {n:DVPet.named(),k:r.k||'w',s:r.s,o:w.a|0,c:r.s>2?w.c||'':'',h:t.sum[0],a:t.sum[1],d:t.sum[2],b:t.b};}
+// full: 심술로 작아진 것을 따지지 않는다. 다시 알이 됐을 때만 서버에 이렇게 적는다
+function look(full=false){const r=DVPet.rec1(),t=DVPet.stat(r,full),w=DVPet.worn();return {n:DVPet.named(),k:r.k||'w',s:t.s,o:w.a|0,c:t.s>2?w.c||'':'',h:t.sum[0],a:t.sum[1],d:t.sum[2],b:t.b};}
 const okF=f=>f&&['w','d'].includes(f.k)&&f.s>=1&&f.s<=5&&typeof f.n==='string'&&[f.h,f.a,f.d,f.p].every(Number.isFinite);
 const rows=q=>q.docs.map(d=>({id:d.id,...d.data()})).filter(okF);
 async function fetchAll(){const id=H.uid();if(S&&S.id===id&&Date.now()-S.at<3e5)return;const x=await mineRef().get(),me=x.exists?x.data():null,p=me?me.p:0;
@@ -39,16 +40,16 @@ function refresh(){const me={id:S.id,...S.me},put=(L,ok)=>{L=L.filter(q=>q.id!==
 const rankOf=(id,p)=>{const L=p>=TOP?S.M:S.B,i=L.findIndex(q=>q.id===id);return i<0?0:i+1;},tierOf=q=>tier(q.p,q.p>=TOP?rankOf(q.id,q.p):0,S.M.length);
 // 저장은 한 번에 하나씩. 서버는 짧은 사이에 잇따른 전투를 받지 않아서 조금 기다렸다가 보낸다
 let line=Promise.resolve(),savedAt=0;const save=v=>line=line.catch(()=>{}).then(()=>save1(v));
-async function save1(v){if(v){const w=savedAt+3600-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));}const o={...look(),p:0,w:0,l:0,q:0,m:0,u:0,...(S.me?{u:S.me.u|0,p:S.me.p,w:S.me.w,l:S.me.l,q:S.me.q,m:S.me.m}:{}),...v};await mineRef().set({...o,t:H.now()});savedAt=Date.now();S.me=o;refresh();}
+async function save1(v){if(v){const w=savedAt+3600-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));}const o={...look(!look().s),p:0,w:0,l:0,q:0,m:0,u:0,...(S.me?{u:S.me.u|0,p:S.me.p,w:S.me.w,l:S.me.l,q:S.me.q,m:S.me.m}:{}),...v};await mineRef().set({...o,t:H.now()});savedAt=Date.now();S.me=o;refresh();}
 // 떠돌이 드래곤: 참가한 사람이 적어도 바로 싸울 수 있게, 티어마다 실력이 정해진 상대를 둔다. 랭킹에는 넣지 않는다
 const BOTN='몽실이 콩떡 솜사탕 도토리 방울이 까망콩 두부 호빵 감자 찰떡 번개콩 우유 밤톨이 초코 구름이 젤리 별사탕 단추 모찌 라떼 불꽃이 눈송이 먹구름 천둥이 유성 은하 새벽별 노을 폭풍 서리 그림자 여명이 흑요석 태풍 백야 월식'.split(' ');
-const BOTS=BOTN.map((n,i)=>{const q=k=>{const v=Math.sin((i+1)*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);},p=Math.round(i*i*1.3+i*17),t=26+p*.102,s=clamp(1+(t>46)+(t>76)+(t>112)+(t>158),1,5),v=[.7+q(1)*.6,.7+q(2)*.6,.7+q(3)*.6],z=v[0]+v[1]+v[2],st=v.map(a=>Math.round(t*a/z));return {id:'bot-'+i,bot:1,n,k:q(4)<.5?'w':'d',s,o:q(5)<.35?1+Math.floor(q(6)*6):0,c:s>2&&q(7)<.45?pickOne(['acc','acc3']):'',h:st[0],a:st[1],d:st[2],b:Math.min(4,Math.floor(p/420)),p};});
+const BOTS=BOTN.map((n,i)=>{const q=k=>{const v=Math.sin((i+1)*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);},p=Math.round(i*i*1.3+i*17),t=30+p*.12,s=clamp(1+(t>46)+(t>76)+(t>112)+(t>158),1,5),v=[.7+q(1)*.6,.7+q(2)*.6,.7+q(3)*.6],z=v[0]+v[1]+v[2],st=v.map(a=>Math.round(t*a/z));return {id:'bot-'+i,bot:1,n,k:q(4)<.5?'w':'d',s,o:q(5)<.35?1+Math.floor(q(6)*6):0,c:s>2&&q(7)<.45?pickOne(['acc','acc3']):'',h:st[0],a:st[1],d:st[2],b:Math.min(4,Math.floor(p/420)),p};});
 function choose(){const p=S.me?.p||0,was=S.foes.map(f=>f.id),bad=q=>(S.last.includes(q.id)?300:0)+(was.includes(q.id)?200:0),L=[...S.pool,...BOTS].map(q=>[Math.abs(q.p-p)+rnd(0,q.bot?110:160)+(q.bot?70:0)+bad(q),q]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);S.foes=L.slice(0,3);S.foes.sort((a,b)=>b.p-a.p);}
 
 // ---- 화면 ----
 const face=f=>`${DVPet.wings(f.u|0,f.k)}<img src="art/pet/${f.k}${f.s}.webp" alt="" loading="lazy">`,STG=['','해치','해츨링','성체','캡슐','각성'];
 async function view(e,h){H=h;el=e;e.innerHTML='<div class="ar"><p class="mute load">아레나를 여는 중이에요…</p></div>';
- const r=DVPet.rec1();if(!r.s){e.innerHTML='<div class="ar"><section class="sur ar-no"><h2>아직 알이에요</h2><p class="mute">도우미가 알에서 깨어나면 아레나에 나갈 수 있어요.</p></section></div>';return;}
+ const r=DVPet.rec1();if(!look().s){e.innerHTML=`<div class="ar"><section class="sur ar-no"><h2>${r.s?'다시 알이 됐어요':'아직 알이에요'}</h2><p class="mute">${r.s?'얌전히 기다려 주면 곧 깨어나요.':'도우미가 알에서 깨어나면 아레나에 나갈 수 있어요.'}</p></section></div>`;return;}
  try{await fetchAll();}catch(x){console.error(x);if(el===e)e.innerHTML=`<div class="ar"><section class="sur ar-no"><p>${esc(H.err(x))}</p><button class="b" data-re>다시 불러오기</button></section></div>`;const b=e.querySelector('[data-re]');if(b)b.onclick=()=>view(e,h);return;}
  if(!e.querySelector('.ar'))return;
   // 승천 횟수는 서버에 적힌 것이 맞다
@@ -78,7 +79,7 @@ function rise(u){const f=look(),root=document.createElement('div');root.id='aren
 
 // ---- 전투 화면 ----
 let on=null,busy=false;
-async function fight(o){if(busy||on)return;busy=true;const bt=[...el.querySelectorAll('[data-f]')];bt.forEach(b=>b.disabled=true);const f=look();f.n=f.n||'내 도우미';f.u=S.me?.u|0;const ranked=!!S.me&&leftN()>0&&!!DVPet.named(),g=gain(S.me||{p:0,...f},o),R=duel(f,o),old=S.me?{...S.me}:null,i0=old?tierOf({id:S.id,...old}):0;
+async function fight(o){if(busy||on)return;if(!look().s)return H.toast('다시 알이 됐어요. 조금 뒤 깨어나면 싸울 수 있어요');busy=true;const bt=[...el.querySelectorAll('[data-f]')];bt.forEach(b=>b.disabled=true);const f=look();f.n=f.n||'내 도우미';f.u=S.me?.u|0;const ranked=!!S.me&&leftN()>0&&!!DVPet.named(),g=gain(S.me||{p:0,...f},o),R=duel(f,o),old=S.me?{...S.me}:null,i0=old?tierOf({id:S.id,...old}):0;
  // 결과를 먼저 저장한다. 지고 있다고 창을 닫아도 결과는 그대로다
  if(ranked)try{await save({p:R.win?old.p+g.w:old.p-g.l,w:old.w+(R.win?1:0),l:old.l+(R.win?0:1),q:dayNo(),m:used(old)+1});}catch(e){busy=false;bt.forEach(b=>b.disabled=false);H.toast(e.code==='permission-denied'?'점수를 다시 불러왔어요. 한 번 더 눌러 주세요.':H.err(e));if(e.code==='permission-denied'){S.at=0;view(el,H);}return;}
  if(o.id)S.last=[o.id,...S.last].slice(0,4);busy=false;const i1=S.me?tierOf({id:S.id,...S.me}):0;
