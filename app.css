@@ -273,3 +273,5 @@ dialog .acts.up{grid-auto-flow:row;gap:8px}
 
 #head .bk{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 10px;border-radius:12px;font-size:15.5px;font-weight:600;background:oklch(.17 .045 var(--h)/.72);color:#fff;white-space:nowrap}#head .bk svg{width:19px;height:19px}@media(max-width:860px){#head.insub{padding-bottom:12px}#head .bk{width:max-content;margin-left:16px}}
 .ask{grid-column:1/-1;order:98;margin:0;padding:40px 16px 0;text-align:center}.ask a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}.made{padding-top:12px}#page>div:has(>.ask):not(:has(.gate))::after{padding-top:12px}
+
+.rd #pet,.rd #petT{display:none!important}.rd :is(#side,#head){pointer-events:none;opacity:.5}

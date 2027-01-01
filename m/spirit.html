@@ -344,9 +344,9 @@ const bindOf=v=>v.startsWith('n:')?{boundBy:'name',boundName:v.slice(2),boundTyp
 function putDraw(){const e=$('#put');if(!DVH||sl.includes('')){e.hidden=true;putMsg='';return;}e.hidden=false;const key=sl.join()+bonus;if(e.dataset.k!==key)putMsg='';e.dataset.k=key;const t=bindTo(sl,[0,1,2].map(v=>judge(sl,bonus,v)));
  e.innerHTML=`<h2>내 동굴에 넣기</h2>${bonus?'':'<p class="sub">부가 옵션을 고른 뒤 넣을 수 있습니다.</p>'}<label class="putl">귀속<select id="putb">${bindOpts(t)}</select></label><button id="putgo" class="putgo"${bonus?'':' disabled'}>동굴에 넣기</button><p class="sub" role="status">${putMsg}</p>`;
  $('#putgo').onclick=async()=>{const x={...toBox(sl,bonus),...bindOf($('#putb').value),qty:1};if(!await DVH.spPut([{...x,look:shotLook}],y=>DVH.spiritCount(y)))return;const r=DVH.addSpirit(x);putMsg=r;putDraw();};}
-const mcv=document.createElement('canvas'),mcx=mcv.getContext('2d',{willReadFrequently:true}),scv=document.createElement('canvas'),scx=scv.getContext('2d',{willReadFrequently:true});scv.width=24;scv.height=16;
-const Many={list:[],hold:null,last:null,box:null,miss:0,small:0,seen:0,
- reset(){this.list=[];this.hold=this.last=this.box=null;this.miss=this.small=this.seen=0;},
+const manyKit=function(document){const mcv=document.createElement('canvas'),mcx=mcv.getContext('2d',{willReadFrequently:true}),scv=document.createElement('canvas'),scx=scv.getContext('2d',{willReadFrequently:true});scv.width=24;scv.height=16;
+return {list:[],hold:null,last:null,box:null,miss:0,small:0,seen:0,
+ reset(){this.list=[];this.hold=this.last=this.box=null;this.miss=this.small=this.seen=this.n=0;this.film=this.stop=false;},
  frame(src,w,h){this.seen++;let b=this.box;
   if(b){const r=this.crop(src,w,h,b);if(r)return r;if(++this.miss%4)return null;}
   const k=w<1400?1400/w:w>2400?2400/w:1;mcv.width=Math.round(w*k);mcv.height=Math.round(h*k);mcx.imageSmoothingQuality='high';mcx.drawImage(src,0,0,mcv.width,mcv.height);
@@ -363,22 +363,49 @@ const Many={list:[],hold:null,last:null,box:null,miss:0,small:0,seen:0,
   if(!once&&!(this.hold&&this.same(this.hold,r))){this.hold=r;return false;}
   if(this.last&&this.same(this.last,r)&&!once)return false;this.last=r;
   const c=document.createElement('canvas'),[x,y,w,h]=r.cut;c.width=208;c.height=Math.round(208*h/w);const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(src,x,y,w,h,0,0,c.width,c.height);
-  const again=this.list.some(o=>this.same(o,r));this.list.push({...r,pic:c,again});return true;}};
+  const again=this.list.some(o=>this.same(o,r));this.list.push({...r,pic:c,again});return true;}};},Many=manyKit(document);
 let run=0;
 const look=s=>{if(!s)return '';let o='';for(let y=0;y<16;y+=2)for(let x=0;x<24;x+=2)for(let c=0;c<3;c++){const i=(y*24+x)*3+c;o+=String.fromCharCode((s[i]+s[i+3]+s[i+72]+s[i+75])>>2);}return btoa(o);};let shotLook='';
 window.SpiritLook=async f=>{const b=await createImageBitmap(f),M=Object.create(Many);M.reset();const r=M.frame(b,b.width,b.height);return look(r&&r.sig);};
 const RS='<button type="button" class="rs">초기화</button>';
-const stat=(t,p)=>{const e=$('#many');e.hidden=false;if(!$('#mstop')){e.innerHTML='<h2></h2><div class="prog"><i></i></div><p class="sub" style="margin-top:8px"></p><button id="mstop" style="padding:0 16px;margin-top:10px">그만 읽기</button>';$('#mstop').onclick=()=>{run++;manyShow();};}
- e.children[0].textContent=t;e.querySelector('i').style.width=(p||0)+'%';e.children[2].textContent=`지금까지 ${Many.list.length}마리를 읽었습니다.`;};
-async function clip(f,M,live,say,doc,each){const v=(doc||document).createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(f);v.src=u;
+const stat=(t,p)=>{const e=$('#many');e.hidden=false;if(!$('#mstop')){e.innerHTML='<h2></h2><div class="prog"><i></i></div><p class="sub" style="margin-top:8px"></p><button id="mstop" style="padding:0 16px;margin-top:10px">그만 읽기</button>';$('#mstop').onclick=()=>{if(Many.film){Many.stop=true;return;}run++;manyShow();};}
+ e.children[0].textContent=t;e.querySelector('i').style.width=(p||0)+'%';e.children[2].textContent=`지금까지 ${Many.n||Many.list.length}마리를 읽었습니다.`;};
+async function clip(f,M,live,say,doc,each,W){const v=(doc||document).createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(f);v.src=u;
  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('open'));setTimeout(()=>no(new Error('open')),20000);});
   if(!Number.isFinite(v.duration)){v.currentTime=1e7;await new Promise(r=>{v.ondurationchange=r;setTimeout(r,4000);});}
   const D=Number.isFinite(v.duration)?v.duration:600,fast=.1;let step=.2;say(0);let sh=0;
-  for(let t=.05;t<D;t+=step){if(!live())break;await new Promise(r=>{let d=0;const ok=()=>{if(!d){d=1;r();}};v.onseeked=ok;v.currentTime=t;setTimeout(ok,1500);});const g=each?each(v):'';step=g?fast:.2;if(!g&&M.frame)M.see(M.frame(v,v.videoWidth,v.videoHeight),v);if(performance.now()-sh>250){sh=performance.now();say(t/D);await new Promise(r=>setTimeout(r));}}
+  for(let t=.05;t<D;t+=step){if(!live())break;await new Promise(r=>{let d=0;const ok=()=>{if(!d){d=1;r();}}; let fresh=!v.requestVideoFrameCallback;if(!fresh)v.requestVideoFrameCallback(()=>{fresh=true;if(v.seeking===false)ok();});v.onseeked=()=>{if(fresh)ok();else setTimeout(ok,70);};v.currentTime=t;setTimeout(ok,1500);});if(W){await W.put(v);step=W.g?fast:.2;}else{const g=each?each(v):'';step=g?fast:.2;if(!g&&M.frame)M.see(M.frame(v,v.videoWidth,v.videoHeight),v);}if(performance.now()-sh>250){sh=performance.now();say(t/D);await new Promise(r=>setTimeout(r));}}
  }finally{URL.revokeObjectURL(u);v.onerror=null;v.removeAttribute('src');}}
-window.SpiritClip=async(f,o)=>{const M=Object.create(Many);M.reset();if(o.gear)M.frame=null;await clip(f,M,o.live,k=>o.say(k,M.list.length),o.doc,o.each);return {small:M.small,list:M.list.map(x=>({...toBox(x.s,x.bo),bonus:x.bo?toBox(x.s,x.bo).bonus:'',again:x.again,pic:x.pic,look:look(x.sig)}))};};
+const crew=function(G,M){self.onmessage=e=>{try{const b=e.data.b;
+ if(b){const g=G?G.each(b):'';if(!g&&M)M.see(M.frame(b,b.width,b.height),b);b.close();postMessage({g,c:G?G.count():null,n:M?M.list.length:0});return;}
+ const px=c=>({w:c.width,h:c.height,d:c.getContext('2d').getImageData(0,0,c.width,c.height).data});
+ postMessage({D:G?G.done():null,c:G?G.count():null,small:M?M.small:0,list:M?M.list.map(x=>({...x,pic:px(x.pic)})):[]});
+ }catch(x){postMessage({e:String(x&&x.stack||x)});}};postMessage({ok:1});};
+const unpx=p=>{const c=document.createElement('canvas');c.width=p.w;c.height=p.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.d),p.w,p.h),0,0);return c;};
+async function hire(G,gear){if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||!window.createImageBitmap)return null;let w,u;
+ const sp=[...document.scripts].find(x=>x.text.includes('global.SpiritShot='));if(!gear&&!sp)return null;
+ try{const src="self.window=self;self.document={createElement(){const c=new OffscreenCanvas(1,1);c.toDataURL=()=>({w:c.width,h:c.height,d:c.getContext('2d').getImageData(0,0,c.width,c.height).data});return c;}};\n"
+   +(gear?'':sp.text+'\n')+(G?G.code()+'\n':'')+'('+crew+')('+(G?'self.ShotEngine.clip()':'null')+','+(gear?'null':'('+manyKit+')(self.document)')+');';
+  u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));w=new Worker(u);let ok,no;const ask=()=>new Promise((a,b)=>{ok=a;no=b;});
+  w.onmessage=e=>e.data.e?no(new Error(e.data.e)):ok(e.data);w.onerror=e=>no(new Error(e.message||'worker'));
+  const ready=ask(),late=setTimeout(()=>no(new Error('late')),8000);await ready;clearTimeout(late);
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d');let wait=null;
+  const W={g:'',c:null,n:0,async rest(){if(!wait)return;const r=await wait;wait=null;W.g=r.g;W.c=r.c;W.n=r.n;},
+   async put(v){const k=Math.min(1,2600/Math.max(v.videoWidth,v.videoHeight)),a=Math.round(v.videoWidth*k),h=Math.round(v.videoHeight*k);if(cv.width!==a||cv.height!==h){cv.width=a;cv.height=h;}cx.drawImage(v,0,0,a,h);const b=await createImageBitmap(cv);await W.rest();wait=ask();wait.catch(()=>{});w.postMessage({b},[b]);},
+   async end(){await W.rest();const p=ask();w.postMessage({});return p;},stop(){w.terminate();URL.revokeObjectURL(u);}};
+  return W;
+ }catch(e){console.warn('영상 작업자를 쓰지 못함',e);if(w)w.terminate();if(u)URL.revokeObjectURL(u);return null;}}
+async function film(f,o){const M=Object.create(Many);M.reset();if(o.gear)M.frame=null;
+ const W=!o.each||o.G?await hire(o.G,o.gear):null;
+ if(W){try{await clip(f,M,o.live,k=>{if(o.G&&W.c){const c=W.c;o.G.count=()=>c;}o.say(k,W.n);},o.doc,null,W);const r=await W.end();
+   if(o.G){for(const x of r.D.list)if(x.thumb&&x.thumb.d)x.thumb=unpx(x.thumb).toDataURL('image/jpeg',.7);o.G.count=()=>r.c;o.G.done=()=>r.D;}
+   return {small:r.small,list:r.list.map(x=>({...x,pic:unpx(x.pic)}))};}
+  catch(e){if(e.message==='open')throw e;console.warn('영상 작업자가 멈춤',e);}finally{W.stop();}}
+ const H=DVH&&DVH.busy;if(H)DVH.busy(true);
+ try{const G=o.each;await clip(f,M,o.live,k=>o.say(k,M.list.length),o.doc,G);return {small:M.small,list:M.list};}finally{if(H)DVH.busy(false);}}
+window.SpiritClip=async(f,o)=>{const M=await film(f,o);return {small:M.small,list:M.list.map(x=>({...toBox(x.s,x.bo),bonus:x.bo?toBox(x.s,x.bo).bonus:'',again:x.again,pic:x.pic,look:look(x.sig)}))};};
 async function readVideo(f){const me=++run;Many.reset();$('#shot').innerHTML='';stat('영상을 여는 중입니다');
- try{await clip(f,Many,()=>me===run,k=>{if(me===run)stat('영상을 읽는 중입니다',k*100);});}
+ Many.film=true;try{const r=await film(f,{live:()=>me===run&&!Many.stop,say:(k,n)=>{if(me===run){Many.n=n;stat('영상을 읽는 중입니다',k*100);}}});if(me===run){Many.reset();Many.list=r.list;Many.small=r.small;}}
  catch(e){if(me===run){const m=$('#many');m.hidden=false;m.innerHTML='<div class="top"><h2>영상을 열지 못했습니다</h2>'+RS+'</div><p class="sub">이 브라우저가 못 읽는 형식입니다. 아이폰에서 찍은 영상은 아이폰에서 바로 올리거나, 설정 > 카메라 > 포맷에서 "높은 호환성"을 고른 뒤 다시 녹화해 주세요.</p>';}return;}
  if(me===run)manyShow();}
 function clearAll(){run++;job++;Many.reset();const m=$('#many');m.hidden=true;m.innerHTML='';$('#shot').innerHTML='';sl=['','','',''];bonus='';need=[];putMsg='';shotLook='';draw();window.scrollTo({top:0,behavior:'smooth'});}

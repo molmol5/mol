@@ -89,6 +89,8 @@ window.DVHost={nick:()=>nick,none:NONE,toFit(){if(!geared())return go('box/inv')
   if(n){const a=await spAsk(n,L.length);if(!a)return null;if(a==='2')out=L.filter((x,i)=>!d[i]);}
   if(me){const m=looks();for(const x of out){if(!x.look)continue;const k=spKey(x);m[k]=[...(m[k]||[]),...Array(Math.min(9,x.qty||1)).fill(x.look)].slice(-12);}const e=Object.entries(m).slice(-400);jset('dv-sp-look',{u:me.uid,m:Object.fromEntries(e)});}
   return out;},
+ // 옛 기기에서 영상을 읽는 동안: 메뉴를 잠그고 도우미를 쉬게 한다
+ busy(on){document.documentElement.classList.toggle('rd',!!on);},
  async readClip(f,o){const had=!!mods.spirit,M=await load('spirit');if(!had){M.el.hidden=true;if(M.wait)M.wait.hidden=true;}await until(()=>M.el.contentWindow?.SpiritClip);return M.el.contentWindow.SpiritClip(f,o);},
  async readSpirit(f){const had=!!mods.spirit,M=await load('spirit');if(!had){M.el.hidden=true;if(M.wait)M.wait.hidden=true;}await until(()=>M.el.contentWindow?.SpiritShot);return M.el.contentWindow.SpiritShot.readFile(f);},
  // 길드에 막 가입했을 때: 도우미가 닉네임 칸을 짚어 준다
