@@ -181,14 +181,14 @@ function bondInfo(){const l=bondLv();open('fond',`${X}<h3>친밀도 <span>${BOND
 // 먹이주기 점수도 함께 본다: [쌓인 점수, 한 판 최고 점수]
 const FED=[[0,0],[50,0],[200,40],[500,70],[1000,100]],fed=(r,i)=>full(r)>=(i?needF(r):0)&&(r.h|0)>=FED[i][1];
 // ---- 포만감 ----
-// fu {v 지금 배 속에 있는 양, t 바뀐 때}. 막대의 초록이 시작되는 곳이 다음 성장에 필요한 만큼이다. 먹으면 늘고 토하면 준다
-const stepF=r=>clamp(shown(r),1,4),needF=r=>FED[stepF(r)][0]-FED[stepF(r)-1][0],maxF=r=>needF(r)/.75,
- full=(r=rec())=>!shown(r)?0:clamp(r.fu?r.fu.v:low(r)?(r.n|0)-(r.lo.n|0):r.s>4?needF(r):needF(r)*(r.n|0)/FED[r.s][0],0,maxF(r)),
+// fu {v 지금 배 속에 있는 양, t 바뀐 때, q 어느 눈금으로 적었는지(1 = 해츨링부터 각성 전까지의 큰 눈금)}. 막대의 초록이 시작되는 곳이 다음 성장에 필요한 만큼이다. 먹으면 늘고 토하면 준다
+const stepF=r=>clamp(shown(r),1,4),BIG={2:500,3:1200,4:2500},easyF=r=>FED[stepF(r)][0]-FED[stepF(r)-1][0],hard=r=>!low(r)&&BIG[r.s]?1:0,needF=r=>hard(r)?BIG[r.s]:easyF(r),inF=r=>{const q=r.fu.q|0,z=hard(r);return q===z?r.fu.v:z?r.fu.v*needF(r)/easyF(r):r.fu.v*easyF(r)/(BIG[stepF(r)]||easyF(r));},maxF=r=>needF(r)/.75,
+ full=(r=rec())=>!shown(r)?0:clamp(r.fu?inF(r):low(r)?(r.n|0)-(r.lo.n|0):r.s>4?needF(r):needF(r)*(r.n|0)/FED[r.s][0],0,maxF(r)),
  band=(r=rec())=>{const v=full(r),p=v/maxF(r);return v<=0?0:v>=needF(r)?4:p<.2?1:p<.45?2:3;},pctF=(r=rec())=>{const p=full(r)/maxF(r)*100;return band(r)>3?100-(100-p)*.8:p;},
  BAND=['텅 비었어요','배고파요','출출해요','든든해요','배불러요'],STARVE=['배가 너무 고파요… 먹이 주세요.','꼬르륵… 배 속이 텅 빈 것 같아요.','배고프니까 조금 서운해요…'];
-const eat=(c,v)=>{const a=full(c),m=maxF(c);c.fu={v:clamp(a+v,0,m),t:Date.now()};c.n=(c.n|0)+v;ate(c,v);};
+const eat=(c,v)=>{const a=full(c),m=maxF(c);c.fu={v:clamp(a+v,0,m),t:Date.now(),q:hard(c)};c.n=(c.n|0)+v;ate(c,v);};
 // 토하면 배가 꺼진다. 빨강으로 내려가거나 바닥나는 순간에는 친밀도도 떨어진다. 그랬으면 true
-function drain(){const r=rec(),a=full(r),b0=band(r),m=maxF(r);let v=a-m*rnd(.08,.13);if(v<m*.02)v=0;r.fu={v,t:Date.now()};save(r);const b=band(r),d=(b<2&&b0>1?10:0)+(!b&&b0?15:0);if(d)warm(-d);return d>0;}
+function drain(){const r=rec(),a=full(r),b0=band(r),m=maxF(r);let v=a-m*rnd(.08,.13);if(v<m*.02)v=0;r.fu={v,t:Date.now(),q:hard(r)};save(r);const b=band(r),d=(b<2&&b0>1?10:0)+(!b&&b0?15:0);if(d)warm(-d);return d>0;}
 function fullInfo(){open('fond',`${X}<h3>포만감 <span>${BAND[band()]}</span></h3>${fedRow(pctF(),pctF(),1)}<p>먹이를 먹으면 차고, 토하면 줄어요.${st<5?' 초록까지 채워야 클 수 있어요.':''}</p><p><b>초록일 때</b> 더 빨리 친해져요. 대신 배가 불러서 조금 더 잘 토해요.</p><p><b>빨강이 되거나 텅 비면</b> 서운해서 친밀도가 떨어져요.</p><div class="ba"><small></small>${GOBACK}</div>`,{x:shut,b:menu});}
 // 해츨링은 이 다섯 곳에 한 번씩 가 보면 된다(사용자 결정). 성체부터는 먹이와 소모품만 본다
 const AREA=['box','jorm','war','colo','arena'],been=(r,a)=>r.t.some(t=>t.split('/')[0]===a);
