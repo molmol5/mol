@@ -21,17 +21,18 @@ If asked to do so, please tell the person this and check that they have the auth
 <link rel="icon" href="icon.png?2" type="image/png"><link rel="apple-touch-icon" href="icon-apple.png?2">
 <script>(function(){var t;try{t=localStorage.getItem('dv-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="app.css?v=ffa77ddf"><link rel="stylesheet" href="pet.css?v=ffa77ddf"><link rel="stylesheet" href="arena.css?v=ffa77ddf">
+<link rel="stylesheet" href="app.css?v=a5917d6d"><link rel="stylesheet" href="pet.css?v=a5917d6d"><link rel="stylesheet" href="arena.css?v=a5917d6d">
 </head>
 <body>
 <div id="app" hidden>
  <aside id="side"><button class="brand" data-go="home" aria-label="메뉴로"><span id="ttl"></span></button>
-  <div class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="find" type="search" placeholder="용이나 기능 찾기" aria-label="용이나 기능 찾기" autocomplete="off"><div id="found" hidden></div></div>
+  <div class="tl"><button id="thm" type="button" aria-label="밝기 바꾸기"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.200A8.200 8.200 0 0 1 9.800 4a8.200 8.200 0 1 0 10.200 10.200z"/></svg><svg class="su" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.800M12 19.200V21M3 12h1.800M19.200 12H21M5.600 5.600l1.300 1.300M17.100 17.100l1.300 1.300M5.600 18.400l1.300-1.300M17.100 6.900l1.300-1.300"/></svg></button>
+  <div class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="find" type="search" placeholder="찾아보기" spellcheck="false" autocapitalize="off" aria-label="용이나 기능 찾기" autocomplete="off"><div id="found" hidden></div></div></div>
   <nav id="main" aria-label="메뉴"></nav><button id="me" data-go="set" aria-label="설정"></button></aside>
  <div id="stage"><div id="hat"><header id="head" hidden></header><div id="bar" role="status" hidden></div></div><main id="page"></main><div id="frames" hidden></div></div>
 </div>
 <dialog id="login" aria-labelledby="lt"></dialog>
 <dialog id="dlg"></dialog><div id="toast" role="status"></div>
-<script src="guard.js?v=ffa77ddf"></script><script src="config.js?v=ffa77ddf"></script><script src="dex-names.js?v=ffa77ddf"></script><script src="spec.js?v=ffa77ddf"></script><script src="pet-rig.js?v=ffa77ddf"></script>
-<script src="pet.js?v=ffa77ddf"></script><script src="arena.js?v=ffa77ddf"></script><script src="app.js?v=ffa77ddf"></script>
+<script src="guard.js?v=a5917d6d"></script><script src="config.js?v=a5917d6d"></script><script src="dex-names.js?v=a5917d6d"></script><script src="spec.js?v=a5917d6d"></script><script src="pet-rig.js?v=a5917d6d"></script>
+<script src="pet.js?v=a5917d6d"></script><script src="arena.js?v=a5917d6d"></script><script src="app.js?v=a5917d6d"></script>
 </body></html>

@@ -6,7 +6,7 @@ const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 // 메뉴: 큰 메뉴 > 탭 > 보기. 보기: [주소, 이름, 모듈, 모듈 안 탭, 잠금]. 이름 없는 탭은 메뉴에 안 보이고 다른 화면의 링크로만 간다
 const MENU={home:{n:'홈',i:I('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')},
  box:{n:'동굴',i:I('<path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM6 4h12l2 4H4zM10 12h4"/>'),t:[['용·장비 입력',[['inv','','jorm','inventory']]],['정령 판별',[['spirit','판별하기','spirit'],['sa','길드전 정령 분석','guild','sa'],['bb','길드전 버프별 비교','guild','b','bb',1]]],['내 스펙 요약',[['mine','','guild','r']]]]},
- jorm:{n:'잠식된 요르문간드',i:I('<path d="M10.2 14 3.4 14.2 2.4 12.2 3.8 10.2 9 8.2C11.6 4.8 15.6 3 21 2.6c-3 1.6-5 3.4-6 6l5.6.6-4.2 3 4 2.8-3.8.8c.8 1.6 1 3.4.8 5.4"/><path d="M10.2 14 4.8 17l1.6 1.8 4.6-1c.6 1 .6 2.2 0 3.4"/><path d="m9.4 11 2 .5"/>'),t:[['내 팀',[['team','','jorm','team']]],['최적화',[['opt','','jorm','optimize']]],['전투 시뮬레이션',[['battle','','jorm','battle']]],['고점으로',[['growth','다음에 키울 것','jorm','growth','jorm'],['peak','고점 찾기','jorm','spiritHigh','jorm']]]]},
+ jorm:{n:'잠식된 요르문간드',s:'잠욜문',i:I('<path d="M10.2 14 3.4 14.2 2.4 12.2 3.8 10.2 9 8.2C11.6 4.8 15.6 3 21 2.6c-3 1.6-5 3.4-6 6l5.6.6-4.2 3 4 2.8-3.8.8c.8 1.6 1 3.4.8 5.4"/><path d="M10.2 14 4.8 17l1.6 1.8 4.6-1c.6 1 .6 2.2 0 3.4"/><path d="m9.4 11 2 .5"/>'),t:[['내 팀',[['team','','jorm','team']]],['최적화',[['opt','','jorm','optimize']]],['전투 시뮬레이션',[['battle','','jorm','battle']]],['고점으로',[['growth','다음에 키울 것','jorm','growth','jorm'],['peak','고점 찾기','jorm','spiritHigh','jorm']]]]},
  war:{n:'길드전',i:I('<path d="m5 4 14 14M19 4 5 18M4 15l5 5M20 15l-5 5"/>'),t:[['공격 세팅',[['atk','','guild','a']]],['길뚫기',[['road','','guild','p']]],['모의전투',[['three','','guild','x']]],['길드',[['gm','길드원','guild','gm'],['gdr','길드 드래곤','guild','g','guild']]],['',[['week','','guild','w']]]]},
  colo:{n:'콜로세움',i:I('<path d="M3 9c0-2.2 4-4 9-4s9 1.8 9 4-4 4-9 4-9-1.8-9-4z"/><path d="M3 9v7c0 2.2 4 4 9 4s9-1.8 9-4V9M8 13v6.500M12 13.500V20M16 13v6.5"/>'),t:[['솔로',[['solo','','colo','solo','colo']]],['태그',[['tag','','colo','tag','colo']]],['토너먼트',[['tour','','colo','tour','colo']]]]},
  arena:{n:'도우미 아레나',i:I('<path d="M12 3.200 19 6v5.600c0 4.400-2.800 7.300-7 9.200-4.200-1.900-7-4.800-7-9.200V6z"/><path d="m9 9 6 6M15 9l-6 6"/>')},
@@ -157,8 +157,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-shut]');if
 const PICS={arena:['p/jorm-growth',22],set:['p/set',42],my:['p/my',30],dex:['p/dex',14],'box/inv':['p/box-inv',45],'box/spirit':['p/box-spirit',34],'box/mine':['p/box-mine',30],'jorm/team':['p/jorm-team',40],'jorm/opt':['p/jorm-growth',22],'jorm/battle':['p/jorm-battle',48],'jorm/peak':['p/jorm-peak',30],'war/atk':['p/war-atk',54],'box/bb':['p/war-bb',30],'box/sa':['p/war-sa',56],'war/road':['p/war-road',26],'war/three':['p/war-gm',54],'war/gm':['dex',11],'war/gdr':['p/war-gdr',38],'war/week':['war',40],'colo/solo':['colo',10],'colo/tag':['p/colo-tag',52],'colo/tour':['p/colo-tour',42]};
 // 지금 못 쓰는 화면인지: 로그인 전에는 로그인이 필요한 화면 모두, 로그인 뒤에는 승인받지 않은 화면. 메뉴에서 색을 빼고 회색으로 보인다
 const offA=()=>ready&&!me,offV=z=>ready&&!me?!FREE.includes(z[2]):!!z[4]&&!open(z[4]),offK=q=>q==='arena'?offA():!!MENU[q]?.t&&MENU[q].t.every(([,L])=>L.every(offV));
-function menu(){$('#app').classList.toggle('land',cur==='home');$('#app').classList.toggle('cover',cur==='home'&&cover);const x=find(cur),k=x?x.k:cur,M=MENU[k],e=$('#head'),B=(p,n,on,lk)=>`<button class="hi${lk?' off':''}" data-go="${p}"${on?' aria-current="page"':''}>${I(VI[p]||'')}<span>${n}</span>${lk?LOCK:''}</button>`;
- const mo=Object.entries(MENU).sort((a,b)=>!!a[1].t-!!b[1].t),lo=Object.entries(MENU);$('#main').innerHTML=mo.map(([q,v])=>{if(!v.t)return B(q,v.n,q===k,offK(q));const no=shut().includes(q);return `<button class="g${offK(q)?' off':''}" data-shut="${q}" aria-expanded="${!no}"${q===k?' data-in':''}>${v.n}${AR}</button><div class="gs"${no?' hidden':''}>${v.t.filter(t=>t[0]).map(([n,L])=>B(q+'/'+L[0][0],n,x&&x.k===q&&x.tab===n,L.every(offV))).join('')}</div>`;}).join('')+lo.map(([q,v])=>`<button class="low${offK(q)?' off':''}" data-go="${q}"${q===k?' aria-current="page"':''}>${v.i}${v.n}</button>`).join('');for(const d of document.querySelectorAll('.door'))d.classList.toggle('off',offK(d.dataset.go.split('/')[0])&&d.dataset.go!=='box/spirit'||d.dataset.go==='box/inv'&&ready&&!me);
+// 메인으로 올 때 아이폰이 맨 위 줄을 그리지 않는 일이 있어서 새로 그리게 한다
+function redraw(){lift();const s=$('#side');if(!phone()||s.contains(document.activeElement))return;s.style.display='none';s.offsetHeight;s.style.display='';}
+function menu(){const was=$('#app').classList.contains('land');$('#app').classList.toggle('land',cur==='home');if(was!==(cur==='home')){redraw();if(!was)setTimeout(redraw,400);}$('#app').classList.toggle('cover',cur==='home'&&cover);const x=find(cur),k=x?x.k:cur,M=MENU[k],e=$('#head'),B=(p,n,on,lk)=>`<button class="hi${lk?' off':''}" data-go="${p}"${on?' aria-current="page"':''}>${I(VI[p]||'')}<span>${n}</span>${lk?LOCK:''}</button>`;
+ const mo=Object.entries(MENU).sort((a,b)=>!!a[1].t-!!b[1].t),lo=Object.entries(MENU);$('#main').innerHTML=mo.map(([q,v])=>{if(!v.t)return B(q,v.n,q===k,offK(q));const no=shut().includes(q);return `<button class="g${offK(q)?' off':''}" data-shut="${q}" aria-expanded="${!no}"${q===k?' data-in':''}>${v.n}${AR}</button><div class="gs"${no?' hidden':''}>${v.t.filter(t=>t[0]).map(([n,L])=>B(q+'/'+L[0][0],n,x&&x.k===q&&x.tab===n,L.every(offV))).join('')}</div>`;}).join('')+lo.map(([q,v])=>`<button class="low${offK(q)?' off':''}" data-go="${q}"${q===k?' aria-current="page"':''}${v.s?` aria-label="${v.n}"`:''}>${v.i}${v.s?`<span class="ln">${v.n}</span><span class="sn">${v.s}</span>`:v.n}</button>`).join('');for(const d of document.querySelectorAll('.door'))d.classList.toggle('off',offK(d.dataset.go.split('/')[0])&&d.dataset.go!=='box/spirit'||d.dataset.go==='box/inv'&&ready&&!me);
  {const e=$('#me'),g=ready&&!me;e.classList.toggle('guest',g);e.classList.toggle('busy',!on&&!g);if(g){delete e.dataset.go;e.dataset.login='';}else{delete e.dataset.login;e.dataset.go='set';}e.setAttribute('aria-label',g?'로그인':okd()?'설정, 승인된 계정':'설정');e.innerHTML=g?'로그인':`<i>${esc((id[0]||'').toUpperCase())}</i><span>${esc(id)}</span>${okd()?OKB:''}`;}if(cur==='home'||innerWidth>860)$('#ttl').innerHTML='<i class="mol" role="img" aria-label="mol.dv"></i>';else $('#ttl').innerHTML=`<i class="mol" role="img" aria-label="mol.dv"></i><b>${cur==='set'?'설정':cur==='my'?'내 현황':M?M.n:''}</b>`;
  const ti={arena:'도우미 아레나',dex:'도감',my:'내 현황',set:'설정'}[cur];{const [f,y]=PICS[cur]||PICS.set,s=$('#app').style;s.setProperty('--pic',`url(art/${f}.jpg)`);s.setProperty('--py',y+'%');if(f.startsWith('p/'))s.removeProperty('--pz');else s.setProperty('--pz','max(100vw,402px) auto');}e.classList.toggle('solo',!!ti);if(ti){e.hidden=false;e.innerHTML=`<h1>${ti}</h1>`;return;}e.hidden=!(M&&M.t)||!!(x&&x.lock);if(!(M&&M.t))return;if(x.lock)e.hidden=innerWidth>860;
  const tabs=M.t.filter(t=>t[0]).map(([n,L])=>`<button role="tab" data-go="${k}/${(L.find(v=>v[0]===jget('dv-view-'+k+n,'')&&!offV(v))||L[0])[0]}" aria-selected="${n===x.tab}">${n}${L.every(v=>v[4]&&!open(v[4]))?LOCK:''}</button>`).join('');
@@ -187,6 +189,7 @@ async function go(p,arg){let x=find(p);if(p!=='set'&&p!=='home'&&p!=='my'&&!x){p
  if(x.m==='guild')pull();if(x.m==='colo')mods.guild&&pull();if(M.api){if(x.t)M.api.go(x.t);}else M.want=x.t;}
 addEventListener('popstate',()=>go(location.hash.slice(1)||'home'));
 document.addEventListener('click',e=>{const s=e.target.closest('[data-sq]');if(s){if(s.dataset.sq==='2'&&!open('jorm'))return toast('잠긴 기능이에요');mods.jorm.api.squad(+s.dataset.sq);return menu();}if(e.target.closest('[data-sqq]'))return ask('<b>1군</b>은 먼저 싸우는 팀이고, <b>2군</b>은 1군이 모두 쓰러진 뒤 남은 보스와 이어서 싸우는 팀이에요. 단추를 누르면 그 팀을 보고 고칠 수 있어요.','',  '알겠어요');if(e.target.closest('[data-login]'))return login({});const b=e.target.closest('[data-go]');if(b){if(b.dataset.go==='home'&&shown){if(cur!=='home')go('home');else if(!cover)toTop();setCover(false);}else if(shown&&b.dataset.go!=='home'&&(b.dataset.go===cur||b.getAttribute('aria-current')))toTop();else go(b.dataset.go,b.dataset.arg);$('#found').hidden=true;$('#find').value='';}else if(!e.target.closest('.find'))$('#found').hidden=true;});
+$('#thm').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 
 const pic=d=>'m/'+d[5],art=d=>`<img src="m/img/${d[0]}/adult.webp" data-s="${pic(d)}" alt="" loading="lazy">`,JORM='';
 document.addEventListener('error',e=>{const i=e.target;if(i.dataset&&i.dataset.s){i.src=i.dataset.s;delete i.dataset.s;}},true);
@@ -284,13 +287,98 @@ async function adminView(){const e=$('#adm');if(!e)return;try{const [G,mates]=aw
 
 // ---- 용과 기능 찾기 ----
 // [갈 곳, 이름, 함께 찾을 말]. 이름은 메뉴에서 가져오고, 메뉴 이름만으로 찾기 어려운 것은 여기에 말을 더한다
-const MORE={'box/inv':'장비 젬 장신구 펜던트 물약 사진 인벤토리 보유','box/spirit':'정령 옵션 영상','box/sa':'정령 추천','box/bb':'버프 비교','box/mine':'콜렉션 닉네임 스펙 내용','jorm/team':'배치 프리셋 편성 1군 2군','jorm/opt':'장비 추천 요새 버프','jorm/battle':'전투 피해','jorm/growth':'육성 추천 비용','jorm/peak':'고점 탐색 목표 장비','war/atk':'길전 최적화 공격팀 비벨','war/road':'길전 배치판 방어 EVAL 상대','war/three':'3vs3 승률','war/gm':'길드 가입 길드장 코드','war/gdr':'길드드래곤','war/week':'버프 너프','colo/solo':'결투','colo/tag':'결투','colo/tour':'결투',arena:'도우미 대결 점수 순위',dex:'용 능력치 초월등급'};
-const GOS=[...Object.values(VIEWS).map(v=>[v.p,v.p==='war/week'?'이번 주 버프':v.tab&&v.tab!==v.name?v.tab+' · '+v.name:v.name,MENU[v.k].n,v]),['arena',MENU.arena.n,'메뉴'],['dex',MENU.dex.n,'메뉴'],['my','내 현황','기록'],['set','설정','밝기 백업 비밀번호 아이디 부계 로그아웃 문의']].map(([p,n,w,v])=>({p,n,w:p==='set'?'밝기, 백업, 계정':w,v,k:nk(n+w+(MORE[p]||''))}));
-const places=q=>GOS.filter(g=>g.k.includes(q)&&!(g.v&&g.v.hid&&!open(g.v.need))).sort((a,b)=>!nk(a.n).includes(q)-!nk(b.n).includes(q)).slice(0,5).map(g=>{const no=g.v?offV(g.v):ready&&!me&&g.p!=='dex'&&g.p!=='set';return `<div class="fr go${no?' off':''}"><i>${I(VI[g.p]||VI[g.p.split('/')[0]]||VI[{'box/sa':'box/spirit','box/bb':'box/spirit','jorm/peak':'jorm/growth','war/gdr':'war/gm','war/week':'war/atk'}[g.p]]||'<path d="M5 12h14M13 6l6 6-6 6"/>')}</i><button data-go="${g.p}" style="text-align:left"><b>${esc(g.n)}</b><small>${esc(g.w)}${no?ready&&!me?', 로그인하면 쓸 수 있어요':', 잠김':''}</small></button></div>`;}).join('');
-$('#find').oninput=e=>{const q=nk(e.target.value),o=$('#found');if(!q){o.hidden=true;return;}const v=getInv(),L=DEXN.filter(d=>nk(d[1]).includes(q)||d[4].split('/').some(a=>nk(a).includes(q))).sort((a,b)=>nk(a[1]).indexOf(q)-nk(b[1]).indexOf(q)).slice(0,8),team=new Set((jget(TEAM,{}).dragons||[]).filter(d=>d.active!==false).map(d=>nk(d.name)));
- o.hidden=false;o.innerHTML=places(q)+L.map(d=>`<div class="fr"><img src="${pic(d)}" alt=""><button data-go="dex" data-arg="${d[0]}" style="text-align:left"><b>${esc(d[1])}</b><small>${esc(d[2])}, ${esc(d[3])}${team.has(nk(d[1]))?', 팀에 있음':''}</small></button>${hasDragon(v,d)?'<small>동굴에 있음</small>':`<button class="b s" data-add="${d[0]}">추가</button>`}</div>`).join('')||(places(q)?'':'<p class="mute" style="padding:10px">찾는 것이 없어요. 용 이름이나 ‘길뚫기’ 같은 기능 이름을 넣어 보세요.</p>');};
-$('#found').onclick=e=>{const b=e.target.closest('[data-add]');if(b){addDragon(DEXN.find(d=>String(d[0])===b.dataset.add));$('#find').dispatchEvent(new Event('input'));}};
-
+const MORE={'box/inv':'장비 젬 장신구 펜던트 물약 사진 인벤토리 보유','box/spirit':'정령 옵션 영상','box/sa':'정령 추천','box/bb':'버프 비교','box/mine':'콜렉션 닉네임 스펙 내용','jorm/team':'잠욜문 배치 프리셋 편성 1군 2군','jorm/opt':'잠욜문 장비 추천 요새 버프','jorm/battle':'전투 피해','jorm/growth':'육성 추천 비용','jorm/peak':'고점 탐색 목표 장비','war/atk':'길전 최적화 공격팀 비벨','war/road':'길전 배치판 방어 EVAL 상대','war/three':'3vs3 승률','war/gm':'길드 가입 길드장 코드','war/gdr':'길드드래곤','war/week':'버프 너프','colo/solo':'결투','colo/tag':'결투','colo/tour':'결투',arena:'도우미 대결 점수 순위',dex:'용 능력치 초월등급'};
+// 화면 안의 세부 기능: 주소|이름|함께 찾을 말|그 화면에서 짚어 줄 글자(없으면 화면만 연다)
+const FEATS=`box/inv|사진으로 추가|스크린샷 캡처 인식 장비 자동 입력|사진으로 추가
+box/inv|목표 장비|고점 가상 장비|목표 장비
+box/inv|젬 넣기|보석 공격젬 체력젬 방어젬|젬
+box/inv|장신구 넣기|깃털 발톱 악세|장신구
+box/inv|펜던트 넣기|팬던트 목걸이|펜던트
+box/inv|물약 넣기|포션|물약
+box/inv|가진 정령 넣기|스피릿 보유|정령
+box/spirit|정령 영상으로 한꺼번에 넣기|동영상 녹화 사진|영상으로 한꺼번에
+box/spirit|정령 직접 입력|옵션 손으로|직접 입력
+box/mine|본계 부계 바꾸기|계정 전환|계정:
+box/mine|예비 정령·장비|여분|예비 정령 · 장비
+box/mine|콜렉션 넣기|컬렉션 도감 효과|콜렉션
+jorm/team|세팅 한눈에 보기|전체 표|세팅 한눈에 보기
+jorm/team|배치|자리 진형 탱커 딜러|배치
+jorm/opt|요새 버프 입력|성채 버프|요새 버프 입력
+jorm/opt|1·2군 한번에 계산|일군 이군|1·2군 한번에 계산
+jorm/opt|보유한 용에서 고르기|참여 용 선택|보유한 용에서 고르기
+jorm/battle|이어서 전투|1군 2군 연속|1군 → 2군
+jorm/battle|턴별 전투 로그|전투 기록|턴별 전투 로그
+jorm/battle|전투 기록 엑셀로 받기|csv 저장 다운로드|전투 기록을 엑셀
+jorm/growth|육성 비용 입력|골드 재화 가격|비용 입력
+jorm/growth|육성 추천 범위|각성 레벨 키우기|추천 범위
+war/atk|세팅 비교|저장 비교하기|세팅 비교
+war/atk|길드전에서 다음에 뭘 키울까|육성 추천|다음에 뭘 키울까
+war/atk|예상 상대 길드 드래곤|길드용 상대|예상 상대 길드 드래곤
+war/atk|세팅 복사|공유 내보내기|세팅 복사
+war/road|배치판 설정|길 지도 만들기|배치판 설정하기
+war/road|공격 지시|공격 순서 배정|공격 지시
+war/road|방어 배치|방어팀 수비|방어
+war/road|상대 길|적 상대 입력|상대 길
+war/road|길드원 목록|붙여넣기 팀|길드원 목록
+war/three|한 판 보기|전투 재생 다시보기|한 판 보기
+war/gm|길드 가입|길드 코드 들어가기|길드 가입
+war/gm|길드 새로 만들기|창설 길드장|길드 새로 만들기
+war/gdr|길드 드래곤 스킬 조합|티어표 길드용|길드 드래곤 스킬 조합
+war/gdr|길드 젬 보유량|보석|길드 젬 보유량
+war/week|다음 주 버프·너프|예고|다음 주 버프
+colo/solo|콜로세움 최고 장비라면|고점 가상|최고 장비라면
+colo/solo|용 등급과 콜렉션 바꾸기|컬렉션 강림 초월|용 등급과 콜렉션
+arena|도우미 스탯 올리기|포인트 체력 공격력 방어력|체력
+arena|아레나 랭킹|순위 점수 등수|랭킹
+arena|아레나 티어 보기|등급 아이언 브론즈|티어 보기
+arena|아레나 상대 고르기|대전 떠돌이 용 연습하기 봇|상대 고르기
+dex|초월 등급표|초월등급 순위 티어|초월 등급표
+set|밝기 바꾸기|다크모드 라이트 어둡게 밝게 야간 테마|밝기
+set|아이디 바꾸기|닉네임 이름 변경|아이디 바꾸기
+set|비밀번호 바꾸기|비번 암호 변경|비밀번호 바꾸기
+set|로그아웃|나가기 계정|로그아웃
+set|부계 관리|부캐 계정 추가|부계 관리
+set|용 도우미 부르기|펫 안내 숨기기 다시 부르기|용 도우미
+set|백업 파일 받기|저장 내보내기 다운로드|파일로 저장
+set|백업 불러오기|복원 가져오기 업로드|파일에서 불러오기
+set|사용법 보기|도움말 튜토리얼 설명|잠식된 요르문간드 사용법
+set|문의와 버그 제보|오픈채팅 카카오톡 오류 신고|문의와 버그 제보`.split('\n').map(x=>x.split('|'));
+// 글자를 자모로 풀어서 견준다. 소리가 비슷한 모음은 같은 것으로 본다
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏㅐㅑㅐㅓㅐㅕㅐㅗㅘㅚㅚㅛㅜㅝㅚㅟㅠㅡㅢㅣ',JONG=['','ㄱ','ㄲ','ㄱㅅ','ㄴ','ㄴㅈ','ㄴㅎ','ㄷ','ㄹ','ㄹㄱ','ㄹㅁ','ㄹㅂ','ㄹㅅ','ㄹㅌ','ㄹㅍ','ㄹㅎ','ㅁ','ㅂ','ㅂㅅ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const flat=s=>String(s).toLowerCase().replace(/[\s·.,()→+-]/g,''),jamo=s=>{let r='';for(const c of s){const n=c.charCodeAt(0)-44032;r+=n>=0&&n<11172?CHO[n/588|0]+JUNG[(n%588)/28|0]+JONG[n%28]:/[ㅔㅖㅒ]/.test(c)?'ㅐ':c;}return r;},chos=s=>[...s].map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?CHO[n/588|0]:c;}).join('');
+const SND={ㄲ:'ㄱ',ㅋ:'ㄱ',ㄸ:'ㄷ',ㅌ:'ㄷ',ㅃ:'ㅂ',ㅍ:'ㅂ',ㅆ:'ㅅ',ㅉ:'ㅈ',ㅊ:'ㅈ',ㅡ:'ㅜ'};
+const word=s=>{const t=flat(s);const j=jamo(t);return {t,j,c:chos(t),f:j.replace(/[ㄲㅋㄸㅌㅃㅍㅆㅉㅊㅡ]/g,c=>SND[c])};};
+// 글 안에서 가장 비슷한 대목과 다른 자모 수
+const near=(q,t,max)=>{let p=new Array(t.length+1).fill(0);for(let i=1;i<=q.length;i++){const r=[i];let lo=i;for(let k=1;k<=t.length;k++){r[k]=Math.min(p[k-1]+(q[i-1]!==t[k-1]),p[k]+1,r[k-1]+1);if(r[k]<lo)lo=r[k];}if(lo>max)return 9;p=r;}return Math.min(...p);};
+const inOrder=(q,t)=>{let i=0;for(const c of t)if(c===q[i])i++;return i===q.length;};
+// 작을수록 잘 맞는다. 9면 안 맞는다
+const fit=(q,w)=>{if(!w.t)return 9;if(w.t===q.t)return 0;if(w.t.startsWith(q.t))return 1;if(w.t.includes(q.t))return 2;if(/^[ㄱ-ㅎ]+$/.test(q.t))return w.c.startsWith(q.t)?2:q.t.length>1&&w.c.includes(q.t)?3:9;if(q.j.length>2&&w.j.startsWith(q.j))return 2.5;if(q.j.length>3&&w.j.includes(q.j))return 3;if(q.t.length>1&&inOrder(q.t,w.t))return 4;
+ const m=q.j.length<5?0:q.j.length<9?1:q.j.length<14?2:3;if(!m)return 9;const d=near(q.f,w.f,m);return d<=m?5+d*.5:9;};
+const GOS=[...Object.values(VIEWS).map(v=>[v.p,v.p==='war/week'?'이번 주 버프':v.tab&&v.tab!==v.name?v.tab+' · '+v.name:v.name,MENU[v.k].n,MORE[v.p],v]),['arena',MENU.arena.n,'메뉴',MORE.arena],['dex',MENU.dex.n,'메뉴',MORE.dex],['my','내 현황','기록','최근 결과'],['set','설정','밝기, 백업, 계정','']
+ ,...FEATS.map(([p,n,w,at])=>{const v=VIEWS[p];return [p,n,v?MENU[v.k].n+(v.name&&v.name!==MENU[v.k].n?' · '+(v.tab||v.name):''):p==='set'?'설정':MENU[p].n,w,v,at];})].map(([p,n,w,more,v,at])=>({p,n,w,v,at,a:word(n),b:[w,...(more||'').split(' ')].map(word)}));
+let DK=null;const dragons=()=>DK||(DK=DEXN.map(d=>({d,a:word(d[1]),b:d[4].split('/').filter(Boolean).map(word)})));
+const rate=(q,g,x)=>Math.min(fit(q,g.a),...g.b.map(b=>{const s=fit(q,b);return s<9?s+x:9;}));
+const best=(L,q,x,n)=>{const R=L.map(g=>[rate(q,g,x),g]).filter(r=>r[0]<9).sort((a,b)=>a[0]-b[0]||!!a[1].at-!!b[1].at||a[1].a.t.length-b[1].a.t.length);return R.slice(0,n);};
+const lit=(n,raw)=>{const i=n.toLowerCase().indexOf(raw);return raw&&i>=0?esc(n.slice(0,i))+'<mark>'+esc(n.slice(i,i+raw.length))+'</mark>'+esc(n.slice(i+raw.length)):esc(n);};
+const placeRow=(g,raw)=>{const no=g.v?offV(g.v):ready&&!me&&g.p!=='dex'&&g.p!=='set';return `<div class="fr go${no?' off':''}"><i>${I(VI[g.p]||VI[g.p.split('/')[0]]||VI[{'box/sa':'box/spirit','box/bb':'box/spirit','jorm/peak':'jorm/growth','war/gdr':'war/gm','war/week':'war/atk'}[g.p]]||'<path d="M5 12h14M13 6l6 6-6 6"/>')}</i><button data-go="${g.p}"${g.at?` data-at="${esc(g.at)}"`:''} style="text-align:left"><b>${lit(g.n,raw)}</b><small>${esc(g.w)}${no?ready&&!me?', 로그인하면 쓸 수 있어요':', 잠김':''}</small></button></div>`;};
+const dragonRow=(d,raw,v,team)=>`<div class="fr"><img src="${pic(d)}" alt=""><button data-go="dex" data-arg="${d[0]}" style="text-align:left"><b>${lit(d[1],raw)}</b><small>${esc(d[2])}, ${esc(d[3])}${team.has(nk(d[1]))?', 팀에 있음':''}</small></button>${hasDragon(v,d)?'<small>동굴에 있음</small>':`<button class="b s" data-add="${d[0]}">추가</button>`}</div>`;
+$('#find').oninput=e=>{const raw=e.target.value.trim().toLowerCase(),q=word(raw),o=$('#found');if(!q.t){o.hidden=true;return;}
+ let P=best(GOS.filter(g=>!(g.v&&g.v.hid&&!open(g.v.need))),q,1,7),D=best(dragons(),q,.2,8);
+ // 잘 맞는 것이 있으면 비슷하기만 한 것은 뺀다
+ const top=Math.min(P[0]?.[0]??9,D[0]?.[0]??9),sure=top<=4;if(sure){P=P.filter(r=>r[0]<=4.5);D=D.filter(r=>r[0]<=4.5);}
+ const v=getInv(),team=new Set((jget(TEAM,{}).dragons||[]).filter(d=>d.active!==false).map(d=>nk(d.name))),A=P.map(r=>placeRow(r[1],raw)).join(''),B=D.map(r=>dragonRow(r[1].d,raw,v,team)).join(''),first=(D[0]?.[0]??9)<(P[0]?.[0]??9)?B+A:A+B;
+ o.hidden=false;o.scrollTop=0;o.innerHTML=first?(sure?'':'<p class="mute fn">혹시 이걸 찾으세요?</p>')+first:'<p class="mute" style="padding:10px">찾는 것이 없어요. 용 이름이나 기능 이름을 넣어 보세요.</p>';};
+// 위아래 글쇠로 고르고 엔터로 연다. 한글을 조합하는 중이면 끝난 뒤에 연다
+let enter=false;const pick=()=>($('#found .fr.on')||$('#found .fr'))?.querySelector('[data-go]')?.click();
+$('#find').addEventListener('keydown',e=>{const o=$('#found');if(e.key==='Escape'){o.hidden=true;e.target.blur();return;}if(o.hidden)return;if(e.key==='Enter'){if(e.isComposing)enter=true;else pick();return;}if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();if(e.isComposing)return;
+ const L=[...o.querySelectorAll('.fr')];if(!L.length)return;const i=L.findIndex(x=>x.classList.contains('on')),n=i<0?(e.key==='ArrowDown'?0:L.length-1):(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length;L.forEach((x,k)=>x.classList.toggle('on',k===n));L[n].scrollIntoView({block:'nearest'});});
+$('#find').addEventListener('compositionend',()=>{if(enter){enter=false;setTimeout(pick,0);}});
+// 찾은 기능이 있는 자리로 내려가서 잠깐 표시한다
+let spotN=0;const spot=(p,at)=>{const id=++spotN,k=flat(at);let n=0;const t=setInterval(()=>{if(id!==spotN||++n>50)return clearInterval(t);if(cur!==p||$('#app').hidden)return;const d=shownDoc()||$('#stage');
+ const ok=e=>{const s=e.closest('details:not([open])');return s?s.getClientRects().length>0:e.getClientRects().length>0;},see=q=>[...d.querySelectorAll(q)].filter(e=>flat(e.textContent).startsWith(k)&&ok(e)).sort((a,b)=>a.textContent.length-b.textContent.length)[0],e=see('h1,h2,h3,h4,summary,button,label,legend,b')||(()=>{const w=(d.ownerDocument||d).createTreeWalker(d.body||d,4);for(let x;x=w.nextNode();){const y=x.parentElement;if(y&&!/^(SCRIPT|STYLE|OPTION)$/.test(y.tagName)&&flat(x.data).startsWith(k)&&ok(y))return y;}})();if(!e)return;clearInterval(t);
+ for(let x=e.closest('details');x;x=x.parentElement?.closest('details'))if(!(e.tagName==='SUMMARY'&&e.parentElement===x))x.open=true;
+ setTimeout(()=>{if(cur!==p)return;e.scrollIntoView({block:'center',behavior:'smooth'});e.animate([{outline:'3px solid #c2569a',outlineOffset:'5px'},{outline:'3px solid #c2569a',outlineOffset:'5px',offset:.7},{outline:'3px solid #c2569a00',outlineOffset:'9px'}],{duration:2600});},250);},300);};
+$('#found').onclick=e=>{const g=e.target.closest('[data-go]');if(g){$('#find').blur();if(g.dataset.at)spot(g.dataset.go,g.dataset.at);}const b=e.target.closest('[data-add]');if(b){addDragon(DEXN.find(d=>String(d[0])===b.dataset.add));$('#find').dispatchEvent(new Event('input'));}};
 // ---- 로그인 ----
 const enc=s=>/^[a-z0-9_]+$/.test(s)?s:'x-'+[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
 const dec=l=>/^x-[0-9a-f]+$/.test(l)?new TextDecoder().decode(new Uint8Array(l.slice(2).match(/../g).map(h=>parseInt(h,16)))):l;
