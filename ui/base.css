@@ -22,3 +22,7 @@ label:is(.inl,.inline-check,.chk)>input[type=checkbox]:checked{background:var(--
 .u-help{margin:0 0 14px!important;background:none!important;border:0!important;padding:0!important}.u-help>summary{display:inline-flex!important;align-items:center;min-height:36px;font-size:14.5px;font-weight:600;color:var(--ky);cursor:pointer;list-style:none}.u-help>summary::-webkit-details-marker{display:none}.u-help>summary:hover{text-decoration:underline;text-underline-offset:4px}.u-help[open]{padding:4px 0 10px!important}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important}}
 main::after{content:"made by molmol";display:block;grid-column:1/-1;order:99;text-align:center;color:var(--mt);font-size:14px;letter-spacing:.02em;padding:36px 0 0}
+/* 동굴이 비었을 때 맨 위에 나오는 줄 */
+.dv-none{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:0 0 14px;padding:16px 18px 16px 22px;border-radius:20px;background:var(--tn)}.dv-none p{flex:1 1 220px;margin:0;line-height:1.5}.dv-none b{display:block;color:var(--in);font-size:17px;font-weight:700}.dv-none span{display:block;text-wrap:balance;font-size:15px;color:var(--sb)}html .dv-none.dv-none.dv-none>button{min-height:46px!important;padding:0 20px!important;border:0!important;border-radius:12px!important;background:var(--ky)!important;color:var(--ok-on)!important;font-weight:600!important;font-size:16px;cursor:pointer}
+.nogear #inventorySummary{display:none!important}.nonum #resbar,.nonum #resmore{display:none!important}
+@media(max-width:860px){.dv-none{padding:16px 18px}.dv-none>button{flex:1 1 100%}}

@@ -208,3 +208,13 @@ html{overscroll-behavior:none}.land #page{overscroll-behavior:none;scrollbar-gut
 @media(min-width:861px){.doors{grid-template-columns:repeat(12,minmax(0,1fr))}.doors .door{grid-column:span 3}.doors .door:nth-child(n+5){grid-column:span 4}}@media(max-width:860px){.doors .door.dex{grid-column:1/-1;height:clamp(180px,30vw,260px)}}.door.arn>img{object-position:50% 0}
 /* 휴대폰에서 글자를 넣는 동안: 화면 높이는 그대로 두고, 가려지는 아래쪽은 밀어서 본다. 아래 단추 줄은 키보드 위에 겹치지 않게 숨긴다 */
 html:has(#app.typ),html:has(#app.typ) body{overflow:auto}@media(max-width:860px){#app.typ #main{visibility:hidden}}
+/* 휴대폰: 맨 위 줄과 제목을 본문 위에 얹고 함께 밀어 올린다. 맨 위 줄을 2px 겹쳐서 이음새가 보이지 않게 한다 */
+#hat{display:contents}
+@media(max-width:860px){#app:not(.land){position:relative}#app:not(.land) #side{position:absolute;top:0;left:0;right:0;height:60px;padding-bottom:2px;will-change:transform}#app:not(.land) #hat{display:flow-root;position:absolute;top:58px;left:0;right:0;z-index:4;will-change:transform;pointer-events:none}#app:not(.land) #hat>*{pointer-events:auto}#head .tabs button,#head .seg{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}#head .tabs button:not([aria-selected=true]){background:oklch(.17 .045 var(--h)/.66)}}
+/* 찾기 결과의 기능 줄 */
+.fr.go i{width:48px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--field);color:var(--key)}.fr.go i svg{width:22px;height:22px}.fr.go>button{grid-column:2/-1;min-height:44px}.fr.go.off{opacity:.6}
+/* 1군 2군 설명 */
+.qm{flex:none;width:32px;height:32px;border-radius:50%;font-weight:700;font-size:14.5px;background:color-mix(in srgb,currentColor 18%,transparent)}#head .qm{color:#fff}
+/* 설정의 관리자 메뉴 */
+.adf{margin-top:26px}.adf>summary{display:flex;align-items:center;gap:10px;min-height:60px;padding:0 22px;border-radius:20px;background:var(--card);font-weight:600;cursor:pointer;list-style:none}.adf>summary::-webkit-details-marker{display:none}.adf>summary small{flex:1;min-width:0;font-size:14px;font-weight:400;color:var(--mute)}.adf>summary::after{content:"";width:8px;height:8px;flex:none;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.adf[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+@media(max-width:860px){.adf>summary{padding:0 18px}#app:not(.land) #side .mol{color:#fff;filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 4px #160d1a) drop-shadow(0 0 9px #160d1a)}}

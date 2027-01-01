@@ -87,3 +87,10 @@ html button.cost-open{display:flex!important;align-items:center;justify-content:
 .cost-list label{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:10px!important;padding:6px 6px 6px 14px;border-radius:14px;background:var(--fd);color:var(--in)!important}.cost-list input{width:84px!important;flex:none;min-height:40px!important;padding:0 8px!important;text-align:center;background-color:var(--cd)!important}.cost-list .cost-g:first-child label{padding-left:12px}.cost-list .cost-g:first-child input{width:62px!important}
 .cost-foot{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 24px calc(18px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln)}.cost-foot .primary{flex:1}
 @media(max-width:600px){.cost-head,.cost-note,.cost-list,.cost-foot{padding-left:16px;padding-right:16px}.cost-list .cost-g>div{grid-template-columns:1fr}.cost-list .cost-g:first-child>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 작은 글자와 단추를 키운다 */
+.fb-tags i{font-size:13px!important}.fb-sp i{font-size:12.5px!important;letter-spacing:-.03em}.fb-scroll .fb-sp{gap:1px 5px!important}@media(max-width:860px){.fb-scroll .fboard{min-width:1080px!important}}.fb-bonus,.fb-none{font-size:13px!important}html .v8-q{width:30px!important;height:30px!important;font-size:14px!important}html button.v8-more{min-height:38px!important}html button.linklike{min-height:36px!important}
+.more-set{flex:1 1 100%;width:100%;margin:6px 0 0!important}.more-set .of-body{display:grid;gap:10px}.more-set .more-t{margin:0;font-size:14.5px;color:var(--mt)}.more-set #seed,.more-set #downloadLog{background:var(--cd)!important}
+#tab-team .team-top{padding-left:40px}
+/* 전투 시뮬레이션 아래쪽 두 칸은 제목을 보인다 */
+html #tab-battle>.panel~.panel>h2:first-child{display:flex!important;align-items:center;font-size:17px!important;margin:0 0 10px!important}html #tab-battle>.panel~.panel>h2 .v8-q{margin:0 0 0 8px!important}
+html #relayPanel #runRelayBattle{background:var(--cd)!important;box-shadow:var(--sh1)!important}
