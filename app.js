@@ -114,9 +114,9 @@ const FONT='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus
 const kept=async f=>{try{return await f(await caches.open('dv-code'));}catch{return null;}},KEY1=n=>new URL('dv-code/'+n,location.href).href,forget=L=>kept(c=>Promise.all(L.map(n=>c.delete(KEY1(n)))));
 // 이 계정이 받을 코드 이름. 버프별 비교는 승인받은 계정이 받는 코드에만 들어 있다
 const codeOf=m=>m+(open(m)?'_full':m==='jorm'&&open('two')?'_two':'_basic')+(m==='guild'&&open('bb')?'_bb':''),LOCKED=['colo_full','jorm_full','jorm_two','guild_full','guild_basic_bb','guild_full_bb'];
-async function code(m){const n=codeOf(m);let h;
+async function code(m,basic){const n=basic?m+'_basic':codeOf(m);let h;
  try{h=await F.doc('modules/'+n).get({source:'server'});}catch(e){if(e&&e.code==='permission-denied')await forget([n]);throw e;}
- if(!h.exists)throw new Error('아직 준비 중인 기능이에요.');const k=h.data().n,t=String(h.data().t),s=await kept(async c=>{const r=await c.match(KEY1(n));return r&&r.headers.get('x-t')===t?r.text():null;});
+ if(!h.exists&&n==='jorm_two')return code(m,true);if(!h.exists)throw new Error('아직 준비 중인 기능이에요.');const k=h.data().n,t=String(h.data().t),s=await kept(async c=>{const r=await c.match(KEY1(n));return r&&r.headers.get('x-t')===t?r.text():null;});
  if(s)try{return await unpack(s);}catch{await forget([n]);}
  const P=await Promise.all([...Array(k)].map((_,i)=>F.doc(`modules/${n}/parts/${i}`).get({source:'server'}))),z=P.map(d=>d.data().d).join(''),o=await unpack(z);await kept(c=>c.put(KEY1(n),new Response(z,{headers:{'x-t':t}})));return o;}
 async function load(m){if(mods[m])return mods[m];const el=document.createElement('iframe'),w=document.createElement('div');el.title={jorm:'잠식된 요르문간드와 동굴',guild:'길드전',colo:'콜로세움',spirit:'정령 판별',dex:'도감'}[m];w.className='wait';w.textContent='불러오는 중이에요…';$('#frames').append(el,w);const x=mods[m]={el,wait:w};
