@@ -9,7 +9,7 @@ const MENU={home:{n:'홈',i:I('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6
  jorm:{n:'잠식된 요르문간드',s:'잠욜문',i:I('<path d="M10.2 14 3.4 14.2 2.4 12.2 3.8 10.2 9 8.2C11.6 4.8 15.6 3 21 2.6c-3 1.6-5 3.4-6 6l5.6.6-4.2 3 4 2.8-3.8.8c.8 1.6 1 3.4.8 5.4"/><path d="M10.2 14 4.8 17l1.6 1.8 4.6-1c.6 1 .6 2.2 0 3.4"/><path d="m9.4 11 2 .5"/>'),t:[['내 팀',[['team','','jorm','team']]],['최적화',[['opt','','jorm','optimize']]],['전투 시뮬레이션',[['battle','','jorm','battle']]],['고점으로',[['growth','다음에 키울 것','jorm','growth','jorm'],['peak','고점 찾기','jorm','spiritHigh','jorm']]]]},
  war:{n:'길드전',i:I('<path d="m5 4 14 14M19 4 5 18M4 15l5 5M20 15l-5 5"/>'),t:[['공격 세팅',[['atk','','guild','a']]],['길뚫기',[['road','','guild','p']]],['모의전투',[['three','','guild','x']]],['길드',[['gm','길드원','guild','gm'],['gdr','길드 드래곤','guild','g','guild']]],['',[['week','','guild','w']]]]},
  colo:{n:'콜로세움',i:I('<path d="M3 9c0-2.2 4-4 9-4s9 1.8 9 4-4 4-9 4-9-1.8-9-4z"/><path d="M3 9v7c0 2.2 4 4 9 4s9-1.8 9-4V9M8 13v6.500M12 13.500V20M16 13v6.5"/>'),t:[['솔로',[['solo','','colo','solo','colo']]],['태그',[['tag','','colo','tag','colo']]],['토너먼트',[['tour','','colo','tour','colo']]]]},
- arena:{n:'도우미 아레나',i:I('<path d="M12 3.200 19 6v5.600c0 4.400-2.800 7.300-7 9.200-4.200-1.900-7-4.800-7-9.200V6z"/><path d="m9 9 6 6M15 9l-6 6"/>')},
+ arena:{n:'도우미 아레나',s:'아레나',i:I('<path d="M12 3.200 19 6v5.600c0 4.400-2.800 7.300-7 9.200-4.200-1.900-7-4.800-7-9.200V6z"/><path d="m9 9 6 6M15 9l-6 6"/>')},
  dex:{n:'도감',i:I('<path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a1 1 0 0 0 1 1h13v-3"/>'),m:'dex'}};
 const VI={'home':'<path d="M4 11.2 12 4.5l8 6.7V19a1.2 1.2 0 0 1-1.2 1.2H15V14H9v6.2H5.2A1.2 1.2 0 0 1 4 19z"/>',
  'box/inv':'<path d="M2 20 4 13.5 7.5 11 9.5 5.5 13.5 4 17 8 19.5 9.5 22 20z"/><path d="M7.5 20c0-4.5 1.8-7 4.5-7s4.5 2.5 4.5 7l-2.2-1.3L12 20l-2.3-1.3z" fill="currentColor"/>','box/mine':'<path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/>','box/spirit':'<path d="M12 3.5c.9 4.8 3.2 7.2 8 8-4.8.9-7.1 3.2-8 8-.9-4.8-3.2-7.1-8-8 4.8-.8 7.1-3.2 8-8z"/>',
@@ -157,9 +157,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-shut]');if
 const PICS={arena:['p/jorm-growth',22],set:['p/set',42],my:['p/my',30],dex:['p/dex',14],'box/inv':['p/box-inv',45],'box/spirit':['p/box-spirit',34],'box/mine':['p/box-mine',30],'jorm/team':['p/jorm-team',40],'jorm/opt':['p/jorm-growth',22],'jorm/battle':['p/jorm-battle',48],'jorm/peak':['p/jorm-peak',30],'war/atk':['p/war-atk',54],'box/bb':['p/war-bb',30],'box/sa':['p/war-sa',56],'war/road':['p/war-road',26],'war/three':['p/war-gm',54],'war/gm':['dex',11],'war/gdr':['p/war-gdr',38],'war/week':['war',40],'colo/solo':['colo',10],'colo/tag':['p/colo-tag',52],'colo/tour':['p/colo-tour',42]};
 // 지금 못 쓰는 화면인지: 로그인 전에는 로그인이 필요한 화면 모두, 로그인 뒤에는 승인받지 않은 화면. 메뉴에서 색을 빼고 회색으로 보인다
 const offA=()=>ready&&!me,offV=z=>ready&&!me?!FREE.includes(z[2]):!!z[4]&&!open(z[4]),offK=q=>q==='arena'?offA():!!MENU[q]?.t&&MENU[q].t.every(([,L])=>L.every(offV));
-// 메인으로 올 때 아이폰이 맨 위 줄을 그리지 않는 일이 있어서 새로 그리게 한다
-function redraw(){lift();const s=$('#side');if(!phone()||s.contains(document.activeElement))return;s.style.display='none';s.offsetHeight;s.style.display='';}
-function menu(){const was=$('#app').classList.contains('land');$('#app').classList.toggle('land',cur==='home');if(was!==(cur==='home')){redraw();if(!was)setTimeout(redraw,400);}$('#app').classList.toggle('cover',cur==='home'&&cover);const x=find(cur),k=x?x.k:cur,M=MENU[k],e=$('#head'),B=(p,n,on,lk)=>`<button class="hi${lk?' off':''}" data-go="${p}"${on?' aria-current="page"':''}>${I(VI[p]||'')}<span>${n}</span>${lk?LOCK:''}</button>`;
+// 휴대폰 메인 메뉴: 아이폰은 표지가 밀려 올라간 뒤 본문 위에 얹힌 줄을 그리지 않는 일이 있다.
+// 그래서 밝기·찾기·계정 단추를 메뉴와 함께 움직이는 줄(.hbar) 안으로 옮기고, 다른 화면으로 갈 때 제자리에 돌려놓는다
+const TL=$('.tl'),ME=$('#me'),SD=$('#side');
+function place(back){const h=$('.hbar'),on=!back&&h&&phone()&&cur==='home'&&!cover,t=on?h:SD;if(TL.parentNode!==t||ME.parentNode!==t){if(on)h.append(TL,ME);else{$('#side .brand').after(TL);SD.append(ME);}}$('#app').classList.toggle('inbar',!!on);}
+function menu(){place();$('#app').classList.toggle('land',cur==='home');lift();$('#app').classList.toggle('cover',cur==='home'&&cover);const x=find(cur),k=x?x.k:cur,M=MENU[k],e=$('#head'),B=(p,n,on,lk)=>`<button class="hi${lk?' off':''}" data-go="${p}"${on?' aria-current="page"':''}>${I(VI[p]||'')}<span>${n}</span>${lk?LOCK:''}</button>`;
  const mo=Object.entries(MENU).sort((a,b)=>!!a[1].t-!!b[1].t),lo=Object.entries(MENU);$('#main').innerHTML=mo.map(([q,v])=>{if(!v.t)return B(q,v.n,q===k,offK(q));const no=shut().includes(q);return `<button class="g${offK(q)?' off':''}" data-shut="${q}" aria-expanded="${!no}"${q===k?' data-in':''}>${v.n}${AR}</button><div class="gs"${no?' hidden':''}>${v.t.filter(t=>t[0]).map(([n,L])=>B(q+'/'+L[0][0],n,x&&x.k===q&&x.tab===n,L.every(offV))).join('')}</div>`;}).join('')+lo.map(([q,v])=>`<button class="low${offK(q)?' off':''}" data-go="${q}"${q===k?' aria-current="page"':''}${v.s?` aria-label="${v.n}"`:''}>${v.i}${v.s?`<span class="ln">${v.n}</span><span class="sn">${v.s}</span>`:v.n}</button>`).join('');for(const d of document.querySelectorAll('.door'))d.classList.toggle('off',offK(d.dataset.go.split('/')[0])&&d.dataset.go!=='box/spirit'||d.dataset.go==='box/inv'&&ready&&!me);
  {const e=$('#me'),g=ready&&!me;e.classList.toggle('guest',g);e.classList.toggle('busy',!on&&!g);if(g){delete e.dataset.go;e.dataset.login='';}else{delete e.dataset.login;e.dataset.go='set';}e.setAttribute('aria-label',g?'로그인':okd()?'설정, 승인된 계정':'설정');e.innerHTML=g?'로그인':`<i>${esc((id[0]||'').toUpperCase())}</i><span>${esc(id)}</span>${okd()?OKB:''}`;}if(cur==='home'||innerWidth>860)$('#ttl').innerHTML='<i class="mol" role="img" aria-label="mol.dv"></i>';else $('#ttl').innerHTML=`<i class="mol" role="img" aria-label="mol.dv"></i><b>${cur==='set'?'설정':cur==='my'?'내 현황':M?M.n:''}</b>`;
  const ti={arena:'도우미 아레나',dex:'도감',my:'내 현황',set:'설정'}[cur];{const [f,y]=PICS[cur]||PICS.set,s=$('#app').style;s.setProperty('--pic',`url(art/${f}.jpg)`);s.setProperty('--py',y+'%');if(f.startsWith('p/'))s.removeProperty('--pz');else s.setProperty('--pz','max(100vw,402px) auto');}e.classList.toggle('solo',!!ti);if(ti){e.hidden=false;e.innerHTML=`<h1>${ti}</h1>`;return;}e.hidden=!(M&&M.t)||!!(x&&x.lock);if(!(M&&M.t))return;if(x.lock)e.hidden=innerWidth>860;
@@ -171,7 +173,7 @@ function menu(){const was=$('#app').classList.contains('land');$('#app').classLi
  if(cur==='box/inv')c+='<button class="go" data-go="box/spirit">정령 판별하기</button>';
  if(sq)c+=`<div class="seg" role="group" aria-label="편성">${[1,2].map(n=>`<button data-sq="${n}" aria-pressed="${n===sq}">${n}군${n===2&&!open('jorm')?LOCK:''}</button>`).join('')}</div><button class="qm" data-sqq aria-label="1군과 2군이 뭔지 보기">?</button>`;
  e.innerHTML=`<div class="tabs" role="tablist">${tabs}</div><h1>${x.s==='week'?'이번 주 버프':x.tab}</h1>${seg}${c?`<div class="ctx">${c}</div>`:''}`;const a=e.querySelector('[aria-selected=true]');if(a&&a.offsetParent)a.parentNode.scrollLeft=a.offsetLeft-60;}
-foldOn(document);function resized(){if(typing){sized=true;return;}dock();if(shown){if(folded){folded=false;$('#app').classList.remove('fold');$('#head').style.marginTop=$('#side').style.marginTop='';setTimeout(foldSet,60);}menu();padTop();}}addEventListener('resize',resized);
+foldOn(document);function resized(){if(typing){sized=true;return;}place();dock();if(shown){if(folded){folded=false;$('#app').classList.remove('fold');$('#head').style.marginTop=$('#side').style.marginTop='';setTimeout(foldSet,60);}menu();padTop();}}addEventListener('resize',resized);
 // 로그인 없이 쓰는 화면은 홈, 도감, 정령 판별, 설정(밝기와 문의)뿐이다. 나머지는 로그인 창을 띄우고, 로그인하면 가려던 곳으로 바로 보낸다
 const FREE=['dex','spirit'];
 function gate(a){if(on)return true;
@@ -182,7 +184,7 @@ const failBar=()=>bar(esc(fail),[['다시 불러오기',()=>location.reload()]])
 async function go(p,arg){let x=find(p);if(p!=='set'&&p!=='home'&&p!=='my'&&!x){p='home';x=null;}if(p==='home')x=null;
  if(x&&x.s&&!p.includes('/'))x=find(jget('dv-last-'+x.k,'')||x.p);
  if((x&&!FREE.includes(x.m)||p==='my')&&!gate({p:x?x.p:p,arg,why:`로그인하면 ${eul(p==='my'?'내 현황':x.k==='box'?'동굴':MENU[x.k].n)} 바로 쓸 수 있어요.`}))return;shown=true;if(p!==cur)shutIn();
- if(x){p=x.p;if(x.s&&x.s!=='week'){jset('dv-last-'+x.k,p);if(x.sib.length>1)jset('dv-view-'+x.k+x.tab,x.s);}}{const k0=cur.split('/')[0],k1=p.split('/')[0];if(k0!==k1&&shut().includes(k1))jset('dv-shut',shut().filter(k=>k!==k1));}cur=p;if(p!=='home'){cover=false;}fold(false);menu();setTimeout(()=>DVPet.sync());setTimeout(foldSet,420);try{if(location.hash!=='#'+p)history.pushState(null,'','#'+p);}catch{}
+ if(x){p=x.p;if(x.s&&x.s!=='week'){jset('dv-last-'+x.k,p);if(x.sib.length>1)jset('dv-view-'+x.k+x.tab,x.s);}}{const k0=cur.split('/')[0],k1=p.split('/')[0];if(k0!==k1&&shut().includes(k1))jset('dv-shut',shut().filter(k=>k!==k1));}cur=p;if(p!=='home'){cover=false;place();}fold(false);menu();setTimeout(()=>DVPet.sync());setTimeout(foldSet,420);try{if(location.hash!=='#'+p)history.pushState(null,'','#'+p);}catch{}
  const native=!x||x.lock||x.k==='arena';DVArena.close();$('#page').hidden=!native;$('#frames').hidden=!!native;if(native){$('#page').scrollTop=0;if(x&&x.lock)locked();else if(x){jset('dv-last-page',p);DVArena.view($('#page'),arenaHost);}else p==='set'?settings():p==='my'?mine():home();return;}jset('dv-last-page',p);
  for(const m in mods){mods[m].el.hidden=m!==x.m;if(mods[m].wait)mods[m].wait.hidden=m!==x.m;}setTimeout(blankNote,80);
  const M=await load(x.m);if(cur!==p)return;if(x.m==='dex'){if(M.api){M.api.refresh();if(arg)M.api.open(arg);}else M.want=arg;return;}
@@ -195,17 +197,17 @@ const pic=d=>'m/'+d[5],art=d=>`<img src="m/img/${d[0]}/adult.webp" data-s="${pic
 document.addEventListener('error',e=>{const i=e.target;if(i.dataset&&i.dataset.s){i.src=i.dataset.s;delete i.dataset.s;}},true);
 // 대문: 특정 기능의 숫자는 두지 않는다. 내 숫자는 '내 현황'(mine)에 모은다
 // 표지(cover)는 사이트를 열 때마다 화면을 꽉 채운다. 누르거나 밀면 위로 올라가고 메뉴가 따라 올라온다. 메뉴 맨 위에서 아래로 당기면 표지로 돌아간다
-function home(){const T=(c,p,n,t,a)=>`<button class="door ${c}" data-go="${p}"><img src="art/${a}.jpg" alt=""><span class="tx"><b>${n}</b><span>${t}</span></span></button>`,P=$('#page');
+function home(){const T=(c,p,n,t,a)=>`<button class="door ${c}" data-go="${p}"><img src="art/${a}.jpg" alt=""><span class="tx"><b>${n}</b><span>${t}</span></span></button>`,P=$('#page');place(true);
  P.innerHTML=`<div><section class="gate"><img class="bg" src="main.jpg" alt=""><h1><img class="logo" src="logo.png" alt="mol.dv 드빌 도우미"></h1><button class="down" aria-label="메뉴 보기">${I('<path d="m5 9 7 7 7-7"/>')}</button></section>
-  <div class="menu"><button class="up" type="button" aria-label="메인화면 보기">${I('<path d="m5 15 7-7 7 7"/>')}</button><div class="doors">${T('inv','box/inv','동굴','용과 장비를 먼저 여기에 넣어요.','inv')+T('spi','box/spirit','정령 판별','사진이나 영상으로 쓸 만한지 바로 봐요.','spirit')+T('jor','jorm','잠식된 요르문간드','가진 장비로 가장 센 팀을 찾아요.','jorm')+T('war','war','길드전','이번 주 버프에 맞는 세팅과 길을 골라요.','war')+T('col','colo','콜로세움','솔로, 태그, 토너먼트 세팅을 맞춰요.','colo')+T('arn','arena','도우미 아레나','내 도우미를 키워 다른 용들과 겨뤄요.','arena')+T('dex','dex','도감','모든 용의 모습과 능력치를 찾아요.','dex')}</div>
+  <div class="menu"><div class="hbar"><i class="mol" aria-hidden="true"></i></div><button class="up" type="button" aria-label="메인화면 보기">${I('<path d="m5 15 7-7 7 7"/>')}</button><div class="doors">${T('inv','box/inv','동굴','용과 장비를 먼저 여기에 넣어요.','inv')+T('spi','box/spirit','정령 판별','사진이나 영상으로 쓸 만한지 바로 봐요.','spirit')+T('jor','jorm','잠식된 요르문간드','가진 장비로 가장 센 팀을 찾아요.','jorm')+T('war','war','길드전','이번 주 버프에 맞는 세팅과 길을 골라요.','war')+T('col','colo','콜로세움','솔로, 태그, 토너먼트 세팅을 맞춰요.','colo')+T('arn','arena','도우미 아레나','내 도우미를 키워 다른 용들과 겨뤄요.','arena')+T('dex','dex','도감','모든 용의 모습과 능력치를 찾아요.','dex')}</div>
   <p class="made">made by molmol</p></div></div>`;
  $('.gate').onclick=()=>setCover(false);$('.menu .up').onclick=()=>setCover(true);setCover(cover);menu();}
 let movedAt=0,rolledAt=0;
-function setCover(v){const g=$('.gate'),m=$('.menu');if(!g)return;if(v!==cover)movedAt=Date.now();cover=v;if(v)$('#page').scrollTop=0;$('#app').classList.toggle('cover',v);DVPet.sync();g.inert=!v;m.inert=v;g.style.transform=m.style.transform='';$('#app').classList.remove('drag');}
+function setCover(v){const g=$('.gate'),m=$('.menu');if(!g)return;if(v!==cover)movedAt=Date.now();cover=v;place();if(v)$('#page').scrollTop=0;$('#app').classList.toggle('cover',v);DVPet.sync();g.inert=!v;m.inert=v;g.style.transform=m.style.transform='';$('#app').classList.remove('drag');}
 {const P=$('#page'),at=()=>cur==='home'&&!P.hidden&&!!$('.gate');let y0=null,x0=0,d=0;
  // 휠: 한 번 굴리면 한 화면을 넘긴다. 메뉴를 훑어 올라오다 그대로 표지까지 넘어가지 않게, 멈췄다가 다시 올릴 때만 돌아간다
  P.addEventListener('wheel',e=>{if(!at()||e.ctrlKey)return;const n=Date.now(),still=n-rolledAt>220;rolledAt=n;if(n-movedAt<750){e.preventDefault();return;}if(cover){e.preventDefault();if(e.deltaY>0)setCover(false);}else if(e.deltaY<0&&P.scrollTop<=0&&still)setCover(true);},{passive:false});
- P.addEventListener('touchstart',e=>{y0=at()&&e.touches.length===1&&(cover||P.scrollTop<=0)?e.touches[0].clientY:null;x0=e.touches[0].clientX;d=0;},{passive:true});
+ P.addEventListener('touchstart',e=>{y0=at()&&!e.target.closest?.('.find')&&e.touches.length===1&&(cover||P.scrollTop<=0)?e.touches[0].clientY:null;x0=e.touches[0].clientX;d=0;},{passive:true});
  P.addEventListener('touchmove',e=>{if(y0===null)return;const t=e.touches[0].clientY-y0;if(!d&&Math.abs(e.touches[0].clientX-x0)>Math.abs(t)){if(cover)e.preventDefault();return;}if(cover?t>0:t<0){if(!cover&&!d){y0=null;return;}d=0;}else d=t;if(e.cancelable)e.preventDefault();
   const h=innerHeight,p=cover?d:-h+d;$('#app').classList.add('drag');$('.gate').style.transform=`translateY(${p}px)`;$('.menu').style.transform=`translateY(${h+p}px)`;},{passive:false});
  const end=e=>{if(y0===null)return;y0=null;if(!$('.gate')||!$('#app').classList.contains('drag'))return;$('.gate').offsetHeight;setCover(e.type==='touchend'&&Math.abs(d)>50?!cover:cover);};P.addEventListener('touchend',end);P.addEventListener('touchcancel',end);
@@ -331,7 +333,7 @@ colo/solo|용 등급과 콜렉션 바꾸기|컬렉션 강림 초월|용 등급�
 arena|도우미 스탯 올리기|포인트 체력 공격력 방어력|체력
 arena|아레나 랭킹|순위 점수 등수|랭킹
 arena|아레나 티어 보기|등급 아이언 브론즈|티어 보기
-arena|아레나 상대 고르기|대전 떠돌이 용 연습하기 봇|상대 고르기
+arena|아레나 상대 고르기|대전 떠돌이 드래곤 연습하기 봇|상대 고르기
 dex|초월 등급표|초월등급 순위 티어|초월 등급표
 set|밝기 바꾸기|다크모드 라이트 어둡게 밝게 야간 테마|밝기
 set|아이디 바꾸기|닉네임 이름 변경|아이디 바꾸기

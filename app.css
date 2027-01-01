@@ -227,5 +227,7 @@ html:has(#app.typ),html:has(#app.typ) body{overflow:auto}@media(max-width:860px)
 @media(max-width:860px){.tl{gap:0}.land .tl{order:0}.tl .find{flex:none}#thm,.land #thm{width:44px;height:44px;border-radius:50%;background:none;box-shadow:none;color:#fff}#thm:hover{color:#fff}#thm svg{width:23px;height:23px}}
 .fr.on{background:var(--field)}.fr mark{background:none;color:var(--key)}.fn{padding:6px 10px 4px;font-size:14px}
 @media(max-width:430px){.tl .find,.land .tl .find,#thm,.land #thm{width:40px}#app:not(.land) .tl #find{width:40px}#app:not(.land) .tl .find:focus-within,#app:not(.land) .tl .find:has(#found:not([hidden])){width:auto}#app:not(.land) .tl .find:focus-within #find,#app:not(.land) .tl .find:has(#found:not([hidden])) #find{width:100%}.tl .find>svg{left:9px}#app:not(.land) #side{gap:4px}#app:not(.land) #ttl{gap:6px}#app:not(.land) #ttl b{font-size:16px;padding-left:8px}}
-/* 메인 메뉴의 맨 위 줄 밑에도 같은 색과 로고를 깔아 둔다. 맨 위 줄이 늦게 그려져도 자리가 비지 않는다 */
-@media(max-width:860px){.land #side{will-change:transform;transform:none}.land .menu::before{content:"";position:absolute;inset:0 0 auto;height:58px;background:#160d1a}.land .menu::after{content:"";position:absolute;left:16px;top:20px;height:24px;aspect-ratio:2440/465;background:#fff;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}}
+/* 휴대폰 메인 메뉴의 맨 위 줄: 본문과 함께 움직인다 */
+.hbar{display:none}@media(max-width:860px){.land .hbar{position:absolute;inset:0 0 auto;height:58px;z-index:5;display:flex;align-items:center;gap:4px;padding:10px 16px 4px;background:#160d1a;color:#fff}.hbar .mol{margin-right:auto;flex:none}#app.inbar #side{display:none}}
+/* 휴대폰 아래 메뉴: 도감은 빼고 여섯 칸을 같은 너비로 나눈다 */
+@media(max-width:860px){#main .low,.land #main .low{flex:1 1 0;min-width:0;padding:0}#main .low[data-go=dex]{display:none}}
