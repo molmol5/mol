@@ -28,7 +28,7 @@ const C=new Map(),once=(k,f)=>{let p=C.get(k);if(!p){p=f();p.catch(()=>C.delete(
 const load=n=>once(n,async()=>{const [j,i]=await Promise.all([fetch(AT+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json();}),img(AT+n+'.png')]);return new Skel(j,i);});
 const aura=n=>once('a'+n,async()=>{const j=await fetch(AT+`aura${n}.json`).then(r=>{if(!r.ok)throw 0;return r.json();}),o={};await Promise.all(Object.keys(j).map(async s=>{o[s]={f:j[s],im:await img(AT+`aura${n}-${s}.webp`)};}));return o;});
 // 오라 한 장: 가운데가 뼈대의 원점에 온다
-function drawAura(g,B,o,t,z){if(!o)return;const f=o.f[Math.floor(t*25)%o.f.length],[x,y,w,h,ow,oh,ox,oy,rot]=f,m=mul(B,[z,0,0,-z,(-w/2+ox)*z,(h/2+oy)*z]);g.setTransform(...(rot?mul(m,[0,-1,1,0,0,h]):m));g.drawImage(o.im,x,y,rot?h:w,rot?w:h,0,0,rot?h:w,rot?w:h);g.setTransform(1,0,0,1,0,0);}
+function drawAura(g,B,o,t,z){if(!o)return;const f=o.f[Math.floor(Math.max(0,t)*25)%o.f.length],[x,y,w,h,ow,oh,ox,oy,rot]=f,m=mul(B,[z,0,0,-z,(-w/2+ox)*z,(h/2+oy)*z]);g.setTransform(...(rot?mul(m,[0,-1,1,0,0,h]):m));g.drawImage(o.im,x,y,rot?h:w,rot?w:h,0,0,rot?h:w,rot?w:h);g.setTransform(1,0,0,1,0,0);}
 // ---- 인형: 걷기, 날기, 활공, 들림, 어지러움 자세를 원래 움직임 위에 얹는다 ----
 // 용은 왼쪽을 본다. 각도는 반시계가 +라서 앞다리가 뒤로 접히면 +, 앞으로 나가면 -
 // cut: 그림 하나에 붙어 있는 다리를 나눈다 [이름, 모양, 관절 x, y, 휘는지, 몸 뒤인지, 가져다 놓을 거리 x, y]. del: 지울 자리
