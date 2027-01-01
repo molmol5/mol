@@ -130,8 +130,17 @@ function statView(e,on){let U=(t=>t.uall&&t.uleft&&!t.left?1:0)(stat());const of
  e.onpointerdown=v=>{const b=v.target.closest('[data-d]');if(!b||v.button)return;held=false;off();const j=+b.closest('.str').dataset.j,d=+b.dataset.d;iv=setTimeout(()=>{held=true;iv=setInterval(()=>{if(!e.isConnected||!add(j,d))off();},75);},380);};e.onpointerup=e.onpointercancel=e.onpointerleave=off;e.oncontextmenu=v=>v.preventDefault();
  e.onclick=v=>{const b=v.target.closest('[data-d]'),q=v.target.closest('[data-q]');if(q){U=+q.dataset.q;return show();}if(v.target.closest('[data-z]')){const r=rec();r[U?'up':'sp']={v:[0,0,0],t:Date.now()};save(r);show();on?.();return;}if(!b)return;if(held){held=false;return;}add(+b.closest('.str').dataset.j,+b.dataset.d);};show();}
 function stats(){open('stat',`${X}<h3>${esc(petName())} <span>스탯</span></h3><div class="stv"></div><div class="ba"><small></small><button class="b p s" data-a="b">돌아가기</button></div>`,{x:shut,b:menu});statView(bub.querySelector('.stv'));place();}
-// 자란 뒤 한 번: 무엇이 얼마나 올랐는지 나눠서 알려 준다
-function statUp(){const r=rec(),a=r.sv|0,b=r.s;r.sv=b;save(r);const S=g=>{let n=0;for(let i=a+1;i<=b;i++)n+=g(i);return n;},n=S(i=>PTS[i]);open('stat',`${X}<p class="hq">자란 만큼 힘이 세졌어요</p><ul class="gn">${SN.map((t,j)=>`<li><span>${t}</span><i class="c0">+${S(i=>GAIN[i])}</i><i class="c1">${S(i=>roll(i,j))?'+'+S(i=>roll(i,j)):''}</i></li>`).join('')}</ul><div class="stk"><span><i class="c0"></i>성장</span><span><i class="c1"></i>타고난 힘</span></div><p><b>나눠 줄 포인트를 ${n}점 받았어요!</b></p><div class="ba"><small></small><button class="b s" data-a="x">나중에</button><button class="b p s" data-a="g">나눠 주기</button></div>`,{x:shut,g:stats});}
+// 띠링: 맑은 종소리 두 번. 화면을 한 번이라도 누른 뒤에만 난다
+function chime(){let A=null;return {on(f,v=.045){try{if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;A??=new (window.AudioContext||window.webkitAudioContext)();if(A.state==='suspended')A.resume();[f,f*1.335].forEach((q,i)=>{const t=A.currentTime+.01+i*.085;for(const [m,k] of [[1,1],[2.76,.22]]){const o=A.createOscillator(),g=A.createGain();o.frequency.value=q*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*k,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.42/m**.5);o.connect(g).connect(A.destination);o.start(t);o.stop(t+.45);}});}catch{}},off(){const a=A;A=null;if(a)setTimeout(()=>a.close().catch(()=>{}),900);}};}
+// 자란 뒤 한 번: 스탯창을 띄우고, 오르기 전 값에서 한 줄씩 올라가는 모습을 보여 준다
+async function statUp(){const r=rec(),a=r.sv|0,b=r.s;r.sv=b;save(r);const t0=stat({...r,s:a}),t1=stat({...r,s:b}),M=Math.max(60,...t1.sum),n=t1.all-t0.all,cur=[0,1,2].map(j=>t0.P.map(p=>p[j]));
+ open('stat',`${X}<h3>${esc(petName())} <span>${N[b]}</span></h3><div class="stv su">${SN.map((t,j)=>`<div class="str"><span>${t}</span><em></em><b class="n">${t0.sum[j]}</b><div class="bar">${PN.map((_,q)=>`<i class="c${q}" style="width:${cur[j][q]/M*100}%"></i>`).join('')}</div></div>`).join('')}<div class="stk"><span><i class="c0"></i>성장</span><span><i class="c1"></i>타고난 힘</span></div><p class="gp">나눠 줄 포인트 <b>+0</b></p></div><div class="ba"><small></small><button class="b s" data-a="x">나중에</button><button class="b p s" data-a="g">나눠 주기</button></div>`,{x:shut,g:stats});
+ const e=bub.querySelector('.su'),L=[...e.querySelectorAll('.str')],gp=e.querySelector('.gp'),live=()=>e.isConnected&&!bub.hidden,C=chime(),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const put=j=>{L[j].querySelector('.n').textContent=cur[j].reduce((p,q)=>p+q,0);L[j].querySelectorAll('.bar i').forEach((o,q)=>{o.style.width=cur[j][q]/M*100+'%';});},tag=(j,q,d)=>L[j].querySelector('em').insertAdjacentHTML('beforeend',`<i class="c${q}">+${d}</i>`);
+ if(RM.matches){for(let j=0;j<3;j++)for(const q of [0,1]){const d=t1.P[q][j]-cur[j][q];cur[j][q]+=d;if(d)tag(j,q,d);put(j);}gp.classList.add('go');gp.lastElementChild.textContent='+'+n;return;}
+ const FQ=[1047,1175,1319];await wait(650);
+ for(let j=0;j<3;j++){for(const q of [0,1]){const d=t1.P[q][j]-cur[j][q];if(d<1)continue;if(!live())return C.off();L[j].classList.add('up');C.on(FQ[j]*(q?1.5:1));tag(j,q,d);const z=Math.min(55,440/d);for(let k=0;k<d;k++){cur[j][q]++;put(j);await wait(z);if(!live())return C.off();}await wait(q?260:170);}L[j].classList.remove('up');}
+ if(!live())return C.off();gp.classList.add('go');C.on(1568);const z=Math.min(60,500/n);for(let k=1;k<=n;k++){gp.lastElementChild.textContent='+'+k;await wait(z);if(!live())break;}C.off();}
 // 단계마다 풀리는 것. 다음 단계 것은 자물쇠와 함께 하나만 보여 준다
 const PERK=['먹이주기와 옷장을 쓸 수 있어요','먹이주기 기회와 오라, 장식을 더 자주 찾아와요','가져간 것을 더 적은 먹이로 돌려줘요','한 번 더 던져도 참아 줘요','오라와 장식을 가장 자주 찾아와요'];
 // 올리는 힌트. 오늘 아직 덜 한 일을 먼저 권한다
@@ -188,7 +197,7 @@ async function drop(vx,vy,out){let gone=false,turn=out?vx*.45:vx*.2,n=0;const G=
   if(out){if(x<-w*.6||x>W()+w*.6||out===true&&y<-h*3)return gone=true;}else if(x<w/2){x=w/2;vx=Math.abs(vx)*.5;}else if(x>W()-w/2){x=W()-w/2;vx=-Math.abs(vx)*.5;}
   return y>=f&&vy===0&&Math.abs(vx)<60||(y>=f&&vy===0&&(vx*=.9,false));});sq=0;if(!gone)await upright();return gone;}
 
-// 터벅터벅: 살살 던져져 바닥에 떨어지면 고개를 숙이고 느릿느릿 제자리로 돌아온다
+// 터벅터벅: 살살 던져져 화면 밖에 떨어지면 고개를 숙이고 느릿느릿 제자리로 돌아온다
 async function plod(tx){tx=clamp(tx,left(),right());const d=Math.sign(tx-x)||1,W0=Math.abs(tx-x);if(W0<24)return;if(RM.matches){x=tx;y=floor();return draw();}if(!st)return walk(tx);dir=d;const v=clamp(W0/3.4,46,S[st].v*.62);let p=0;spin.classList.add('pl');
  await run(dt=>{const push=.55+.45*Math.abs(Math.sin(p)),m=Math.min(v*push*1.25*dt,Math.abs(tx-x));x+=m*d;p+=dt*6.6;const k=Math.sin(p);y=floor()-Math.abs(k)*h*.035;rot=d*4+k*4.5;sq=Math.abs(k)<.25?.035:0;return Math.abs(tx-x)<1;});sq=0;spin.classList.remove('pl');y=floor();await upright();}
 // 어지러움: 머리 위로 별이 돌고 비틀거린다. n은 어지러운 정도(0~1)
@@ -233,13 +242,15 @@ function hands(){let g=null,P=[],rev=[],sg=0,sg2=0,woozy=0;
   P.push([e.clientX,e.clientY,e.timeStamp]);P=P.filter(p=>e.timeStamp-p[2]<110);const v=e.clientX-(P[0]?.[0]??e.clientX);x=e.clientX+g.ox;y=e.clientY+g.oy;rot=clamp(rot*.8+v*.12,-32,32);if(Math.abs(v)>14)dir=Math.sign(v);
   // 꽉 잡고 마구 흔들면 어지러워진다
   {const n=e.timeStamp,vy=e.clientY-(P[0]?.[1]??e.clientY),a=Math.abs(v)>26?Math.sign(v):0,b=Math.abs(vy)>26?Math.sign(vy):0;if(a&&a!==sg){if(sg)rev.push(n);sg=a;}if(b&&b!==sg2){if(sg2)rev.push(n);sg2=b;}rev=rev.filter(t=>n-t<1300);if(rev.length>=5&&!woozy||rev.length>=9&&woozy<1){woozy=rev.length>=9?1:.5;stars(true);}}draw();});
- const up=async e=>{const n0=temper[temper.length-1];await let0(e);if(mode!=='idle')return;if(temper.length>=patience())sulk();else if(temper.length===patience()-1&&temper[temper.length-1]!==n0&&!RM.matches&&(bub.hidden||bub.dataset.k==='say'))say(pickOne(LINE.warn),3600);};const let0=async e=>{if(!g||e.pointerId!==g.id)return;const q=g;g=null;if(!q.on)return;const wz=woozy;woozy=0;stop();mode='busy';const a=P[0],dt=a?(e.timeStamp-a[2])/1000:0,fast=dt>.012&&e.type==='pointerup'&&!RM.matches&&e.timeStamp-P[P.length-1][2]<90,vx=fast?(e.clientX-a[0])/dt:0,vy=fast?(e.clientY-a[1])/dt:0,sp=Math.hypot(vx,vy);if(sp>500){const n=Date.now();temper=temper.filter(t=>n-t<7e4);temper.push(n);if(temper.length>=patience()-1)warm(-2);}
+ const up=async e=>{const n0=temper[temper.length-1];await let0(e);if(mode!=='idle')return;if(temper.length>=patience()&&temper[temper.length-1]!==n0)sulk();else if(temper.length===patience()-1&&temper[temper.length-1]!==n0&&!RM.matches&&(bub.hidden||bub.dataset.k==='say'))say(pickOne(LINE.warn),3600);};const let0=async e=>{if(!g||e.pointerId!==g.id)return;const q=g;g=null;if(!q.on)return;const wz=woozy;woozy=0;stop();mode='busy';const a=P[0],dt=a?(e.timeStamp-a[2])/1000:0,fast=dt>.012&&e.type==='pointerup'&&!RM.matches&&e.timeStamp-P[P.length-1][2]<90,vx=fast?(e.clientX-a[0])/dt:0,vy=fast?(e.clientY-a[1])/dt:0,sp=Math.hypot(vx,vy);
+   // 화면 밖으로 나갔을 때만 던진 것으로 친다. 화면 안에 떨어지면 내려놓은 것과 같다
+   const out=soft=>{if(sp>500){const n=Date.now();temper=temper.filter(t=>n-t<7e4);temper.push(n);if(temper.length>=patience()-1)warm(-2);}return away(soft);};
   if(wz){mode='dizzy';stars(true);await drop(clamp(vx*.25,-260,260),clamp(vy*.2,-160,160));await dizzy(wz);if(Math.abs(x-corner())>w*.8)await plod(corner());return rest();}
-  if(sp>850){if(shown1&&!bub.hidden)owe(shown1.k,shown1.how);shut();if(st)played();const k=Math.min(1,2600/sp)*1.15;const hard=sp>HARD;if(await drop(vx*k,vy*k,hard||2))return away(!hard);}
+  if(sp>850){if(shown1&&!bub.hidden)owe(shown1.k,shown1.how);shut();if(st)played();const k=Math.min(1,2600/sp)*1.15;const hard=sp>HARD;if(await drop(vx*k,vy*k,hard||2))return out(!hard);}
   else if(S[st].fly&&floor()-y>Math.max(130,h)&&!RM.matches&&Math.random()<(sp<90?.75:.5)){await glide(vx);rest();return played();}
   else if(S[st].fly&&floor()-y>150&&sp<90){spin.classList.add('fl');const y0=y;await tw(clamp((floor()-y0)*2.4,400,1100),t=>{y=y0+(floor()-y0)*ease(t);x+=Math.sin(t*9)*.7;rot*=.9;});spin.classList.remove('fl');await squash();}
-  else if(await drop(clamp(vx*.4,-300,300),clamp(vy*.3,-200,200),2))return away(true);
-  {const far=Math.abs(x-corner());if(sp>=90&&far>w*.8||x<w*.4||x>W()-w*.4){await nap(420);if(bub.hidden&&Math.random()<.5)say(pickOne(st?LINE.plod:LINE.egg),1700);homing=true;await plod(corner());return rest();}}
+  else if(await drop(clamp(vx*.4,-300,300),clamp(vy*.3,-200,200),2))return out(true);
+  {if(x<w*.4||x>W()-w*.4){await nap(420);if(bub.hidden&&Math.random()<.5)say(pickOne(st?LINE.plod:LINE.egg),1700);homing=true;await plod(corner());return rest();}}
   rest();if(sp>=90&&bub.hidden&&!RM.matches&&temper.length<patience()-1&&Math.random()<.35){await flip();return;}if(bub.hidden&&Math.random()<.35)say(pickOne(st?LINE.drop:LINE.egg));};
  pic.addEventListener('pointerup',up);pic.addEventListener('pointercancel',up);
  let moved=0;pic.addEventListener('pointerdown',e=>{moved=0;});pic.addEventListener('pointermove',()=>{if(g&&g.on)moved=dragged=1;});document.addEventListener('pointerdown',()=>{dragged=0;},true);
@@ -312,7 +323,7 @@ function cry(t){const e=document.createElement('div');e.className='cry';e.textCo
 // ---- 심술부리기 ----
 // 짧은 사이에 너무 자주 던지면 심술 하나를 부린다. 무엇이든 잠시 뒤 저절로 원래대로 돌아온다
 // 단짝부터는 한 번 더 참아 준다
-const patience=()=>bondLv()>2?4:3,LOW='dv-pet-low';let temper=[],undo=()=>{},lastSulk='';
+const patience=()=>bondLv()>2?5:4,LOW='dv-pet-low';let temper=[],undo=()=>{},lastSulk='';
 // 단계가 내려간 동안은 한 단계 어린 모습으로 있는다. 자란 기록(r.s)은 그대로 둔다
 const low=()=>+localStorage.getItem(LOW)||0,shown=r=>low()&&r.s?r.s-1:r.s;
 async function sulk(n){if(!vis||mode!=='idle'||RM.matches||$('dialog[open]')||H.frame()?.contentDocument?.querySelector('dialog[open]'))return;temper=[];warm(-4);if(shown1&&!bub.hidden)owed={...shown1};shut();undo();
@@ -357,8 +368,8 @@ const SULK={
   hold();let r=null;if(cur&&cur.isConnected){const F=o.q!==document&&H.frame(),q=cur.getBoundingClientRect(),k=F?F.getBoundingClientRect():{left:0,top:0};if(q.width)r={l:k.left+q.left,t:k.top+q.top};}
   if(r&&r.t>0&&r.t<innerHeight-20){await go(ax+r.l-o.l,ay+r.t-o.t,850);await tw(260,t=>{if(big){z=.88+.12*t;at();}sq=Math.sin(t*Math.PI)*.12;});undo();say(bye,2200);}else{undo();x=x<0?-w:W()+w;y=innerHeight*.3;setTimeout(()=>say('흥, 제자리에 돌려놨어요.',2200),500);}
   spin.classList.remove('up');rot=0;},
- // 메인화면을 끌어내려 덮는다. 밀어 올리면 반쯤에서 다시 잡아 내리는 것을 1~4번 한다
- async lid(){let p=0,left=1+(Math.random()*4|0),busy=true,seen=Date.now(),g=null,iv=0,done;const HH=()=>innerHeight,e=layer('lid'),put=v=>{p=v;e.style.transform=`translateY(${p-HH()}px)`;},px=clamp(W()*.8,w/2+8,W()-w/2-8),edge=()=>Math.min(p+h*.72,HH()-14);
+ // 메인화면을 끌어내려 덮는다. 밀어 올리면 반쯤에서 다시 잡아 내리는 것을 0~3번 한다
+ async lid(){let p=0,left=Math.random()*4|0,busy=true,seen=Date.now(),g=null,iv=0,done;const HH=()=>innerHeight,e=layer('lid'),put=v=>{p=v;e.style.transform=`translateY(${p-HH()}px)`;},px=clamp(W()*.8,w/2+8,W()-w/2-8),edge=()=>Math.min(p+h*.72,HH()-14);
   e.innerHTML='<img src="main.jpg" alt=""><img class="lg" src="logo.png" alt="mol.dv"><button type="button" aria-label="위로 밀어 올리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button>';put(0);
   const rs=()=>{if(!busy&&!g)put(HH());},kd=v=>{if(['ArrowDown','PageDown','Escape'].includes(v.key)){v.preventDefault();push();}};addEventListener('resize',rs);document.addEventListener('keydown',kd);undo=()=>{clearInterval(iv);removeEventListener('resize',rs);document.removeEventListener('keydown',kd);e.remove();box.classList.remove('lidon');};
   await fly(px,-8,1100);box.classList.add('lidon');await nap(350);dir=-1;spin.classList.add('up');const pull=async(from,ms)=>{await tw(ms,t=>{put(from+(HH()-from)*t*t);y=edge();rot=Math.sin(t*22)*6;});bump(W()/2,HH()-30);await tw(300,t=>{put(HH()-Math.sin(t*Math.PI)*16*(1-t));y=HH()-14;sq=Math.sin(t*Math.PI)*.1;});put(HH());sq=0;rot=0;spin.classList.remove('up','fl');draw();};
@@ -480,7 +491,7 @@ async function grow(){const to=st+1;stop();mode='grow';shut();y=floor();rot=0;dr
  const fl=document.createElement('i');fl.className='flash';fl.style.left=x+'px';fl.style.top=y-h/2+'px';fl.innerHTML=[...Array(10)].map((_,i)=>`<b style="--a:${i*36+rnd(-9,9)}deg;--r:${rnd(70,130)}px"></b>`).join('');box.append(fl);setTimeout(()=>fl.remove(),1300);await nap(RM.matches?0:170);
  pic.classList.remove('hatch');const r=rec();r.s=Math.max(r.s,to);save(r);dress(to);x=clamp(x,left(),right());draw();if(!RM.matches)await tw(620,t=>{sc=1+Math.sin(t*Math.PI*2.5)*.16*(1-t);});sc=1;box.classList.remove('gr');if(born){dir=x>W()/2?-1:1;draw();cry('응애!');await nap(900);if(!RM.matches)await toss();twinOff();}rest();if(page==='arena')DVArena.redo();
  const HI=['','안녕하세요! 이제 제가 도와드릴게요.','저 많이 컸죠? 이제 조금 날 수 있어요!','어엿한 성체가 됐어요! 멋있죠?','어라, 작아졌어요! 그래도 더 자란 거예요.','드디어 각성했어요! 계속 옆에 있을게요.'];
- say(HI[to],goal(rec())[to]?1500:4200);}
+ say(HI[to],goal(rec())[to]?1500:H.on()&&(rec().sv|0)<to?2300:4200);}
 
 // ---- 매초 살피기 ----
 const typing=()=>{const f=H.frame(),a=document.activeElement===f&&f?f.contentDocument?.activeElement:document.activeElement;return !!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(checkbox|radio|range|file|button)$/.test(a.type);};

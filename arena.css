@@ -44,3 +44,5 @@
 @media(max-width:860px){.ar-me .pic .awing{width:128px;height:128px}.foe .pic .awing{width:104px;height:104px}.ar-me .asc{max-width:none}}
 #arena.asc .res .pt{text-align:center}
 .ar-me .pic .awing+img{max-height:142px}.foe .pic .awing+img{max-height:90px}.ar-rk .fc .awing{width:54px;height:54px}.ar-rk .fc .awing+img{max-height:36px}@media(max-width:860px){.ar-me .pic .awing+img{max-height:80px}.foe .pic .awing+img{max-height:68px}}
+#arena .hp .ad{display:flex;flex-direction:row;justify-content:flex-start;align-items:baseline;gap:2px 12px;flex-wrap:wrap;margin-top:3px;font-size:14px}#arena .hp.h1 .ad{flex-direction:row;justify-content:flex-end}#arena .hp .ad span{font-size:14px;opacity:1;white-space:nowrap;color:#ffffffc9}#arena .hp .ad b{font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
+.foe .b{margin-top:14px}@media(min-width:861px){.foe .b{margin-top:auto}.foe .tl{margin-bottom:14px}}@media(max-width:860px){.foe .pic{grid-row:1/3}.foe .nm{align-self:end}.foe .tl{align-self:start}}
