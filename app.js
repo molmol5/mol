@@ -91,7 +91,18 @@ window.DVHost={nick:()=>nick,none:NONE,toFit(){if(!geared())return go('box/inv')
   return out;},
  // 옛 기기에서 영상을 읽는 동안: 메뉴를 잠그고 도우미를 쉬게 한다
  busy(on){document.documentElement.classList.toggle('rd',!!on);},
- async readClip(f,o){const had=!!mods.spirit,M=await load('spirit');if(!had){M.el.hidden=true;if(M.wait)M.wait.hidden=true;}await until(()=>M.el.contentWindow?.SpiritClip);return M.el.contentWindow.SpiritClip(f,o);},
+ // 영상 열기: 파일을 고른 바로 그 순간에 부른다. 아이폰은 한 번 틀어 주지 않으면 첫 장면을 안 내주거나 그대로 멈출 때가 있어,
+ // 소리 없이 틀었다 멈추고, 그래도 안 열리면 새로 만들어 다시 연다. 읽는 동안 안내 영상은 쉬게 한다
+ video(f,doc){let v=null,u='',t=0,n=0,bad=0,end=false,ok,no;const ready=new Promise((a,b)=>{ok=a;no=b;}),root=doc.documentElement,rest=[];ready.catch(()=>{});
+  const drop=()=>{clearTimeout(t);if(!v)return;const x=v;v=null;x.onloadeddata=x.oncanplay=x.onerror=null;try{x.pause();x.removeAttribute('src');x.load();}catch{}x.remove();URL.revokeObjectURL(u);},
+   play=()=>{const x=v;if(x&&x.readyState<2)x.play().then(()=>{if(x.readyState>=2)x.pause();},()=>{});},
+   got=()=>{const x=v;if(!x||x.readyState<2||!x.videoWidth)return;clearTimeout(t);x.onloadeddata=x.oncanplay=x.onerror=null;x.pause();doc.removeEventListener('touchend',play);doc.removeEventListener('click',play);ok(x);},
+   make=()=>{drop();if(end)return;if(n++>=3)return no(new Error('open'));v=doc.createElement('video');v.muted=v.defaultMuted=v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+    v.onloadeddata=v.oncanplay=got;v.onerror=()=>{if(++bad>1)no(new Error('open'));else{clearTimeout(t);t=setTimeout(make,400);}};doc.body.append(v);v.src=u=URL.createObjectURL(f);v.load();play();t=setTimeout(make,1000+n*4000);};
+  root.dataset.rd='1';for(const x of doc.querySelectorAll('video'))if(!x.paused){rest.push(x);x.pause();}
+  doc.addEventListener('touchend',play);doc.addEventListener('click',play);make();
+  return {ready,stop(){if(end)return;end=true;drop();no(new Error('stop'));doc.removeEventListener('touchend',play);doc.removeEventListener('click',play);delete root.dataset.rd;for(const x of rest)x.play().catch(()=>{});}};},
+ async readClip(f,o){const V=this.video(f,o.doc||document);try{const w=await spiritWin();return await w.SpiritClip(f,{...o,V});}finally{V.stop();}},
  async readSpirit(f){const had=!!mods.spirit,M=await load('spirit');if(!had){M.el.hidden=true;if(M.wait)M.wait.hidden=true;}await until(()=>M.el.contentWindow?.SpiritShot);return M.el.contentWindow.SpiritShot.readFile(f);},
  // 길드에 막 가입했을 때: 도우미가 닉네임 칸을 짚어 준다
  joined(){DVPet.play('tell',{k:'join',p:'box/mine'});},admin:()=>admin,
@@ -215,6 +226,7 @@ async function go(p,arg){two=insub=false;let x=find(p);if(p!=='set'&&p!=='home'&
  const native=!x||x.lock||x.k==='arena'||look;DVArena.close();$('#page').hidden=!native;$('#frames').hidden=!!native;if(native){$('#page').scrollTop=0;if(look)sample(x);else if(x&&x.lock)locked(x);else if(x&&x.k==='arena'&&!arenaOn())codeWait();else if(x){jset('dv-last-page',p);DVArena.view($('#page'),arenaHost);}else p==='set'?settings():p==='my'?mine():home();return;}jset('dv-last-page',p);
  for(const m in mods){mods[m].el.hidden=m!==x.m;if(mods[m].wait)mods[m].wait.hidden=m!==x.m;}setTimeout(blankNote,80);
  const M=await load(x.m);if(cur!==p)return;if(x.m==='dex'){if(M.api){M.api.refresh();if(arg)M.api.open(arg);}else M.want=arg;return;}
+ if(x.m==='jorm'||x.m==='guild')setTimeout(()=>{if(on)spiritWin().catch(()=>{});},2500);
  if(x.m==='guild')pull();if(x.m==='colo')mods.guild&&pull();if(M.api){if(x.t)M.api.go(x.t);}else M.want=x.t;}
 addEventListener('popstate',()=>go(location.hash.slice(1)||'home'));
 document.addEventListener('click',e=>{const s=e.target.closest('[data-sq]');if(s){if(s.dataset.sq==='2'&&!open('two'))return lockTwo();if(two)return go(cur);mods.jorm.api.squad(+s.dataset.sq);return menu();}if(e.target.closest('[data-sqq]'))return ask('<b>1군</b>은 먼저 싸우는 팀이고, <b>2군</b>은 1군이 모두 쓰러진 뒤 남은 보스와 이어서 싸우는 팀이에요. 단추를 누르면 그 팀을 보고 고칠 수 있어요.','',  '알겠어요');{const l=e.target.closest('[data-login]');if(l)return loginHere(l.dataset.login);}const b=e.target.closest('[data-go]');if(b){if(b.dataset.go==='home'&&shown){if(cur!=='home')go('home');else if(!cover)toTop();setCover(false);}else if(shown&&b.dataset.go!=='home'&&(b.dataset.go===cur||b.getAttribute('aria-current'))&&!(cur==='set'&&$('#page').hidden))toTop();else go(b.dataset.go,b.dataset.arg);$('#found').hidden=true;$('#find').value='';}else if(!e.target.closest('.find'))$('#found').hidden=true;});
@@ -297,6 +309,9 @@ let colQ={},colBusy=false;async function colSave(i,n){colQ[i]=n;if(colBusy)retur
 let insub=false;
 function sub(m,t){try{history.pushState(null,'','#set');}catch{}insub=true;fold(false);menu();return raw(m,t);}
 async function raw(m,t){$('#page').hidden=true;$('#frames').hidden=false;for(const k in mods){mods[k].el.hidden=k!==m;if(mods[k].wait)mods[k].wait.hidden=k!==m;}const M=await load(m);if(M.api){if(t)M.api.go(t);}else M.want=t;return M;}
+// 정령 판별 화면을 안 보이게 불러 둔다. 통신이 끊겨 못 불렀으면 지우고 한 번 더 부른다
+async function spiritWin(){for(let i=0;;i++){const had=!!mods.spirit,M=await load('spirit');if(!had&&VIEWS[cur]?.m!=='spirit'){M.el.hidden=true;if(M.wait)M.wait.hidden=true;}
+ try{await until(()=>M.el.contentWindow?.SpiritClip,i?30000:12000);return M.el.contentWindow;}catch(e){if(i||VIEWS[cur]?.m==='spirit')throw e;if(mods.spirit===M){M.el.remove();M.wait?.remove();delete mods.spirit;}}}}
 const until=async(f,ms=20000)=>{const t=Date.now();while(!f()){if(Date.now()-t>ms)throw new Error('불러오는 데 너무 오래 걸려요. 다시 해 주세요.');await new Promise(r=>setTimeout(r,120));}};
 function theme(t){localStorage.setItem('dv-theme',t);localStorage.setItem('midgard-theme',t);document.documentElement.dataset.theme=t;for(const m in mods)try{mods[m].el.contentDocument.documentElement.dataset.theme=t;}catch{}}
 // 아이디는 바꿀 수 없다. 대신 닉네임을 정한다. 관리자 목록에서 알아볼 수 있게 요청 칸에도 적는다

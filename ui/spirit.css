@@ -20,3 +20,5 @@ h2,.rule b{font-size:18px}.rule b{font-size:16px}.sub{font-size:14.5px}
 
 /* 안내 영상 위의 재생 단추 */
 .hv{position:relative;display:block;width:100%;max-width:600px}.hv video{display:block;width:100%;height:auto}.hv>button.hvb{position:absolute;inset:0;margin:auto;width:max-content;height:52px;min-height:0;padding:0 22px 0 18px;display:flex;align-items:center;gap:10px;border:0;border-radius:26px;background:#14101cd9!important;color:#fff!important;font-size:16px;font-weight:700;line-height:1;box-shadow:0 4px 18px #0006;cursor:pointer}.hv>button.hvb[hidden]{display:none}.hvb i{width:0;height:0;border:solid transparent;border-width:9px 0 9px 15px;border-left-color:#fff}
+
+.c .p{white-space:nowrap}.c .p small{font-size:13px;font-weight:600;opacity:.85}.pctn{margin-top:12px;padding:0 4px;line-height:1.65}
