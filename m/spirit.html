@@ -370,13 +370,13 @@ window.SpiritLook=async f=>{const b=await createImageBitmap(f),M=Object.create(M
 const RS='<button type="button" class="rs">초기화</button>';
 const stat=(t,p)=>{const e=$('#many');e.hidden=false;if(!$('#mstop')){e.innerHTML='<h2></h2><div class="prog"><i></i></div><p class="sub" style="margin-top:8px"></p><button id="mstop" style="padding:0 16px;margin-top:10px">그만 읽기</button>';$('#mstop').onclick=()=>{run++;manyShow();};}
  e.children[0].textContent=t;e.querySelector('i').style.width=(p||0)+'%';e.children[2].textContent=`지금까지 ${Many.list.length}마리를 읽었습니다.`;};
-async function clip(f,M,live,say,doc){const v=(doc||document).createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(f);v.src=u;
+async function clip(f,M,live,say,doc,each){const v=(doc||document).createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(f);v.src=u;
  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('open'));setTimeout(()=>no(new Error('open')),20000);});
   if(!Number.isFinite(v.duration)){v.currentTime=1e7;await new Promise(r=>{v.ondurationchange=r;setTimeout(r,4000);});}
-  const D=Number.isFinite(v.duration)?v.duration:600,step=.2;say(0);let sh=0;
-  for(let t=.05;t<D;t+=step){if(!live())break;await new Promise(r=>{let d=0;const ok=()=>{if(!d){d=1;r();}};v.onseeked=ok;v.currentTime=t;setTimeout(ok,1500);});const r=M.frame(v,v.videoWidth,v.videoHeight);M.see(r,v);if(performance.now()-sh>250){sh=performance.now();say(t/D);await new Promise(r=>setTimeout(r));}}
+  const D=Number.isFinite(v.duration)?v.duration:600,fast=.1;let step=.2;say(0);let sh=0;
+  for(let t=.05;t<D;t+=step){if(!live())break;await new Promise(r=>{let d=0;const ok=()=>{if(!d){d=1;r();}};v.onseeked=ok;v.currentTime=t;setTimeout(ok,1500);});const g=each?each(v):'';step=g?fast:.2;if(!g&&M.frame)M.see(M.frame(v,v.videoWidth,v.videoHeight),v);if(performance.now()-sh>250){sh=performance.now();say(t/D);await new Promise(r=>setTimeout(r));}}
  }finally{URL.revokeObjectURL(u);v.onerror=null;v.removeAttribute('src');}}
-window.SpiritClip=async(f,o)=>{const M=Object.create(Many);M.reset();await clip(f,M,o.live,k=>o.say(k,M.list.length),o.doc);return {small:M.small,list:M.list.map(x=>({...toBox(x.s,x.bo),bonus:x.bo?toBox(x.s,x.bo).bonus:'',again:x.again,pic:x.pic,look:look(x.sig)}))};};
+window.SpiritClip=async(f,o)=>{const M=Object.create(Many);M.reset();if(o.gear)M.frame=null;await clip(f,M,o.live,k=>o.say(k,M.list.length),o.doc,o.each);return {small:M.small,list:M.list.map(x=>({...toBox(x.s,x.bo),bonus:x.bo?toBox(x.s,x.bo).bonus:'',again:x.again,pic:x.pic,look:look(x.sig)}))};};
 async function readVideo(f){const me=++run;Many.reset();$('#shot').innerHTML='';stat('영상을 여는 중입니다');
  try{await clip(f,Many,()=>me===run,k=>{if(me===run)stat('영상을 읽는 중입니다',k*100);});}
  catch(e){if(me===run){const m=$('#many');m.hidden=false;m.innerHTML='<div class="top"><h2>영상을 열지 못했습니다</h2>'+RS+'</div><p class="sub">이 브라우저가 못 읽는 형식입니다. 아이폰에서 찍은 영상은 아이폰에서 바로 올리거나, 설정 > 카메라 > 포맷에서 "높은 호환성"을 고른 뒤 다시 녹화해 주세요.</p>';}return;}

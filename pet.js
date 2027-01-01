@@ -148,7 +148,7 @@ function rename(then){const d=$('#dlg');if(d.open)return;shut();d.innerHTML=`<fo
 // ---- 스탯 ----
 // 자동(단계마다 정해진 만큼), 타고난 것(계정마다 다르게 조금), 나눠 준 것(sp), 친밀도. 자랄수록 나눠 줄 포인트가 많아진다
 const GAIN=[0,8,6,8,8,8],PTS=[0,3,5,8,11,14],BST=[0,1,3,6,10],SN=['체력','공격력','방어력'],PN=['성장','타고난 힘','나눠 준 힘','친밀도','승천'],PNG=[...PN,'오라·장식'],myGear=t=>{const w=worn();return gear({o:w.a,c:t.s>2?w.c:'',k:kind});};
-// 승천: 아레나에서 마스터가 되면 할 수 있다. u {v 횟수(6까지), t}, up 나눠 준 승천 스탯. 한 번마다 포인트를 받고 날개가 한 조각씩 돋는다
+// 승천: 아레나에서 실버부터 등급을 하나 올릴 때마다 한 번씩 할 수 있다. u {v 횟수(6까지), t}, up 나눠 준 승천 스탯. 한 번마다 포인트를 받고 날개가 한 조각씩 돋는다
 const UPS=6,UPP=10,ups=(r=rec())=>clamp(r.u?.v|0,0,UPS),setUps=v=>{const r=rec();if(ups(r)===v)return;r.u={v,t:Date.now()};save(r);wing();},cut3=(v,all)=>{v=(v||[]).map(q=>Math.max(0,q|0));return v.length!==3||v[0]+v[1]+v[2]>all?[0,0,0]:v;};
 // 누를 때마다 다음 말로 넘어가고, 끝까지 보면 처음으로 돌아온다
 const BORN=['자랄 때마다 저절로 정해지는 힘이에요. 도우미마다 다르고, 마음대로 고를 수는 없어요.','도우미가 단단히 화가 나면 가끔 이 힘이 새로 정해진다는 소문이 있어요…','봉인기를 쓰면 뭔가 달라질지도 몰라요…?'],bornAt=i=>`<span>${BORN[i]}</span><small aria-label="${BORN.length}개 중 ${i+1}번째">${BORN.map((_,j)=>`<i${j===i?' class="on"':''}></i>`).join('')}</small>`,BORNP=`<button type="button" class="born" data-i="0" hidden>${bornAt(0)}</button>`,BQ='<button type="button" class="bq" data-born aria-expanded="false" aria-label="타고난 힘이 뭔지 보기">?</button>';

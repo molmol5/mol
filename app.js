@@ -108,7 +108,7 @@ window.DVHost={nick:()=>nick,none:NONE,toFit(){if(!geared())return go('box/inv')
 
 // ---- 기능 불러오기: 코드는 로그인한 계정에만, 잠긴 코드는 허용된 계정에만 서버가 내준다 ----
 // mst: 아레나에서 마스터가 된 적이 있는 계정. 2군(two)과 콜로세움 모의전투(colo)가 열린다
-const open=k=>admin||grant[k]===true||mst&&(k==='colo'||k==='two')||k==='two'&&grant.jorm===true,okd=()=>!admin&&Object.keys(TIER).some(k=>k!=='arena'&&grant[k]===true),arenaOn=()=>!on||admin||!lockA||grant.arena===true,isMst=x=>!!x&&(x.v===1||x.p>=1750||x.u>0),OKB='<em class="okb">승인됨</em>';
+const open=k=>admin||grant[k]===true||mst&&(k==='colo'||k==='two')||k==='two'&&grant.jorm===true,okd=()=>!admin&&Object.keys(TIER).some(k=>k!=='arena'&&grant[k]===true),arenaOn=()=>!on||admin||!lockA||grant.arena===true,isMst=x=>!!x&&(x.v===1||x.p>=1750||x.u>=6||x.v==null&&x.u>0),OKB='<em class="okb">승인됨</em>';
 const FONT='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">',UI=m=>['base',m].map(f=>`<link rel="stylesheet" href="${new URL('ui/'+f+'.css',location.href).href}${DVC.v?'?v='+DVC.v:''}">`).join('');
 // 받은 코드는 이 기기에 저장해 두고 새 버전일 때만 다시 받는다. 허락은 열 때마다 서버에 묻고, 풀렸으면 저장한 코드도 지운다
 const kept=async f=>{try{return await f(await caches.open('dv-code'));}catch{return null;}},KEY1=n=>new URL('dv-code/'+n,location.href).href,forget=L=>kept(c=>Promise.all(L.map(n=>c.delete(KEY1(n)))));
