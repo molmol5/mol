@@ -422,8 +422,7 @@ function rect({e,f}){if(!e.isConnected)return null;const r=e.getBoundingClientRe
 function spot(r){const cx=(r.l+r.r)/2,cy=(r.t+r.b)/2,fx=v=>clamp(v,w/2+6,W()-w/2-6),low=innerHeight-4;
  if(S[st].fly){const yy=clamp(cy+h/2,h+8,low);if(r.r+w+16<W())return {x:r.r+10+w/2,y:yy,d:-1,k:'x'};if(r.l-w-16>0)return {x:r.l-10-w/2,y:yy,d:1,k:'x'};}
  if(r.t-h>8)return {x:fx(r.r-Math.min(w/2+8,(r.r-r.l)/2)),y:r.t+1,d:-1,k:'y'};return {x:fx(cx+Math.min(60,(r.r-r.l)/3)),y:Math.min(low,r.b+h+12),d:-1,k:'y'};}
-// 구석에만 있는 화면에서는 자리를 지키고 테두리로만 짚어 준다
-const stand=r=>wide()?spot(r):{x:corner(),y:floor(),d:-1,k:'y'};
+// 안내할 때는 어느 화면에서든 짚을 곳으로 날아가고, 끝나면 구석으로 돌아온다(사용자 결정)
 // 안내하러 갈 때는 자란 정도와 상관없이 한 번에 휙 날아간다
 async function reach(q){if(RM.matches){x=q.x;y=q.y;return draw();}const D=Math.hypot(q.x-x,q.y-y),T=clamp(D*.7,240,520);if(D<4)return;if(S[st].fly)return fly(q.x,q.y,T);
  const x0=x,y0=y,r0=rot,s=Math.sign(q.x-x)||1,H0=clamp(D*.18,30,90);dir=s;await tw(T,t=>{const e=ease(t);x=x0+(q.x-x0)*e;y=y0+(q.y-y0)*e-Math.sin(t*Math.PI)*H0;rot=st?r0*(1-t)+Math.sin(t*Math.PI)*12*s:r0*(1-t)+360*s*e;});rot=0;await squash();}
@@ -431,14 +430,14 @@ async function back(){stop();mode='busy';rot=0;if(RM.matches);else await reach({
 async function teach(p,i=0){const L=H.locked()?LOCKED:TALK[p];if(!L)return;const s=L[i],end=i>=L.length-1,guest=p==='home'&&end&&!H.on()&&H.known();stop();mode='teach';clearTimeout(bubT);unmark();bub.hidden=true;guide={p,i};
  let m=s.at?findAt(s.at):null;if(m&&!rect(m)&&i){m.e.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});await nap(550);}
  if(!m||!rect(m)){const e=i&&!s.at?null:tabEl(p);m=e?{e,f:null}:null;}const r=m&&rect(m);
- if(r){mark(m);const q=stand(r);await reach(q);dir=q.d;perch={m,q};if(wide())spin.classList.add(q.k==='x'?'pnx':'pny');if(wide()&&S[st].fly)spin.classList.add('fl');draw();}
+ if(r){mark(m);const q=spot(r);await reach(q);dir=q.d;perch={m,q};spin.classList.add(q.k==='x'?'pnx':'pny');if(S[st].fly)spin.classList.add('fl');draw();}
  else if(Math.abs(y-floor())>4)await reach({x:corner(),y:floor()});
  open('guide',`${X}<p>${esc(s.t)}</p><div class="ba">${L.length>1?`<small>${i+1} / ${L.length}</small>`:'<small></small>'}${guest?'<button class="b s" data-a="x">둘러볼게요</button><button class="b p s" data-a="in">로그인</button>':`<button class="b p s" data-a="n">${end?'알겠어요':'다음'}</button>`}</div>`,{x:shut,in:()=>{shut();H.login();},n:guide.n=()=>end?shut():teach(p,i+1)});watchTap(document);try{const f=H.frame();if(f)watchTap(f.contentDocument);}catch{}}
 // 안내창이 떠 있을 때는 화면 어디를 눌러도 다음 안내로 넘어간다. 누른 단추도 그대로 눌린다
 const taps=new WeakSet();
 function watchTap(d){if(!d||taps.has(d))return;taps.add(d);d.addEventListener('click',e=>{const g=guide,q=page;if(!g||!g.n||bub.hidden||bub.dataset.k!=='guide'||dragged||e.target.closest?.('.pb [data-a]'))return;setTimeout(()=>{if(guide===g&&page===q&&!bub.hidden)g.n();});},true);}
 // 가리키는 것에 테두리를 두른다. 화면이 움직이면 도우미도 따라가고, 화면 밖으로 나가면 테두리를 숨긴다
-function mark(m){unmark();const go=()=>{const r=rect(m);aim=r;ring.hidden=!r;if(!r)return;ring.style.transform=`translate(${r.l}px,${r.t}px)`;ring.style.width=r.r-r.l+'px';ring.style.height=r.b-r.t+'px';if(perch&&mode==='teach'&&!job){const q=stand(r);if(Math.abs(q.x-x)+Math.abs(q.y-y)>2){x=q.x;y=q.y;draw();}}};go();arrow=setInterval(go,60);}
+function mark(m){unmark();const go=()=>{const r=rect(m);aim=r;ring.hidden=!r;if(!r)return;ring.style.transform=`translate(${r.l}px,${r.t}px)`;ring.style.width=r.r-r.l+'px';ring.style.height=r.b-r.t+'px';if(perch&&mode==='teach'&&!job){const q=spot(r);if(Math.abs(q.x-x)+Math.abs(q.y-y)>2){x=q.x;y=q.y;draw();}}};go();arrow=setInterval(go,60);}
 function unmark(){clearInterval(arrow);aim=null;if(ring)ring.hidden=true;}
 // ---- 먹이주기 ----
 // [이름, 좋아하는 속성, 점수]. 그림은 food.png에 이 순서로 4칸씩 3줄
