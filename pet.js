@@ -169,9 +169,9 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}
 const W=()=>innerWidth,small=()=>W()<=860;
 // 홈에서는 마음껏 돌아다니고, 다른 화면에서는 오른쪽 아래 구석에만 있는다. 저절로 작아지지는 않고, 메뉴에서 축소하기를 누른 기기에서만 작게 구석에 있는다(사용자 결정)
 const MINI='dv-pet-mini',mini=()=>!!localStorage.getItem(MINI)&&mode!=='game'&&mode!=='grow',wide=()=>!mini()&&(!page||page==='home'||mode==='game'||mode==='grow');
-const ground=()=>{const m=$('#main');if(small()&&m){const t=m.getBoundingClientRect().top;if(t>innerHeight/2&&t<innerHeight)return t-1;}return innerHeight-6;},low2=()=>small()&&mini(),floor=()=>ground()+(low2()?Math.round(h*.42):0);
+const floor=()=>{const m=$('#main');if(small()&&m){const t=m.getBoundingClientRect().top;if(t>innerHeight/2&&t<innerHeight)return t-1;}return innerHeight-6;};
 const left=()=>small()?w/2+6:($('#app').classList.contains('land')?0:$('#side').getBoundingClientRect().right)+w/2+10,right=()=>W()-w/2-(small()?8:wide()?26:12),corner=()=>right();
-function size(){const s=S[st],b=s.a||[s.w,s.h];h=Math.round(!mini()?s.H*(small()?.8:1):Math.min(s.H*.62,small()?58:80));w=Math.round(h*b[0]/b[1]);pic.style.width=w+'px';pic.style.height=h+'px';pic.style.left=-w/2+'px';pic.style.top=-h+'px';shade.style.width=w*.8+'px';shade.style.marginLeft=-w*.4+'px';box.classList.toggle('low',low2());fit();wing();}
+function size(){const s=S[st],b=s.a||[s.w,s.h];h=Math.round(!mini()?s.H*(small()?.8:1):Math.min(s.H*.62,small()?58:80));w=Math.round(h*b[0]/b[1]);pic.style.width=w+'px';pic.style.height=h+'px';pic.style.left=-w/2+'px';pic.style.top=-h+'px';shade.style.width=w*.8+'px';shade.style.marginLeft=-w*.4+'px';fit();wing();}
 const sharp=k=>fit(k);
 function dress(i,k){if(k&&K[k]){kind=k;S=K[k].S;}st=i;pet.dataset.k=kind;pic._k='';put(pic,kind,i);pet.dataset.s=i;pic.setAttribute('aria-label',`도우미 ${K[kind].n} (${N[i]}). 누르면 도움말이 나와요`);size();}
 function draw(){pet.style.transform=`translate(${x}px,${y}px)`;spin.style.transform=`rotate(${rot}deg) scale(${sc*(1+sq)},${sc*(1-sq)})`;face.style.transform=`scaleX(${(dir>0?-1:1)*(backward()?-1:1)*rl})`;if(carryEl){const m=S[st].m||[.3,.4];carryEl.style.transform=`translate(${(dir>0?1:-1)*m[0]*w}px,${-m[1]*h}px) rotate(${rot*.5}deg)`;}const f=floor(),k=clamp(1-(f-y)/260,.25,1);shade.style.transform=`translate(${x}px,${f}px) scale(${k})`;shade.style.opacity=y>f+4||sc>1.3?0:k*.9;if(!bub.hidden)place();}
@@ -229,7 +229,7 @@ async function enter(){stop();mode='busy';vis=true;live();box.classList.add('on'
 function rest(){mode='idle';homing=false;rl=1;flapV=0;stars(false);spin.classList.remove('wk','fl','gl','pl');rot=0;sc=1;size();y=floor();draw();nextMove=Date.now()+rnd(12e3,26e3);}
 // 쉬게 하기: 오른쪽 가장자리의 작은 손잡이만 남는다. 손잡이를 누르면 가장자리에서 걸어 나온다
 const TUCK='dv-pet-tuck',gone=()=>!!(localStorage.getItem(OFF)||localStorage.getItem(TUCK));let tuckT,afoot=false;
-function tuckShow(){const on=!!page&&!localStorage.getItem(OFF)&&!!localStorage.getItem(TUCK);if(tuckT.hidden===on)tuckT.hidden=!on;if(on)tuckT.style.top=ground()-62+'px';}
+function tuckShow(){const on=!!page&&!localStorage.getItem(OFF)&&!!localStorage.getItem(TUCK);if(tuckT.hidden===on)tuckT.hidden=!on;if(on)tuckT.style.top=floor()-62+'px';}
 function tuck(v){if(v){localStorage.setItem(TUCK,'1');hide();H.toast('도우미가 쉬러 갔어요. 오른쪽 아래 손잡이를 누르면 다시 걸어 나와요');}else{localStorage.removeItem(TUCK);localStorage.removeItem(OFF);if(!vis)afoot=true;sync();}tuckShow();const b=$('#pet1');if(b)b.textContent=v?'다시 부르기':'쉬게 하기';}
 function shrink(){const on=!localStorage.getItem(MINI);if(on)localStorage.setItem(MINI,'1');else localStorage.removeItem(MINI);shut();if(!wide()&&T.on&&!T.out)twinOff();if(mode!=='idle')return;size();x=clamp(x,left(),right());y=floor();draw();squash().then(()=>{if(mode==='idle')draw();});}
 function hide(){if(!vis)return;quitGame?.();twinOff();undo();stop();vis=false;mode='off';shut();box.classList.remove('on');}
@@ -417,7 +417,7 @@ const X='<button class="bx" data-a="x" aria-label="닫기"><svg viewBox="0 0 24 
 // 짚을 것이 따로 없으면 지금 화면의 탭을 가리킨다
 const tabEl=p=>{if(p==='home')return null;const L=small()?['#head .tabs [aria-selected=true]','#main .low[aria-current]','#me']:['#main .hi[aria-current]','#me'];return L.map(q=>$(q)).find(e=>e&&e.getClientRects().length&&e.getBoundingClientRect().bottom>8)||null;};
 const findAt=re=>{const f=H.frame(),d=f?f.contentDocument:document,e=[...d.querySelectorAll('button,summary,label,[role=tab],[role=button],h2,h3,b')].find(e=>re.test(e.textContent.trim().replace(/\s+/g,' '))&&e.getClientRects().length);return e?{e,f}:null;};
-function rect({e,f}){if(!e.isConnected)return null;const r=e.getBoundingClientRect(),o=f?f.getBoundingClientRect():{left:0,top:0,bottom:innerHeight},t=o.top+r.top;if(!r.width||t<o.top-4||t+r.height>Math.min(o.bottom,f?ground():innerHeight)+4)return null;return {l:Math.max(4,o.left+r.left-6),t:t-6,r:Math.min(W()-4,o.left+r.right+6),b:t+r.height+6};}
+function rect({e,f}){if(!e.isConnected)return null;const r=e.getBoundingClientRect(),o=f?f.getBoundingClientRect():{left:0,top:0,bottom:innerHeight},t=o.top+r.top;if(!r.width||t<o.top-4||t+r.height>Math.min(o.bottom,f?floor():innerHeight)+4)return null;return {l:Math.max(4,o.left+r.left-6),t:t-6,r:Math.min(W()-4,o.left+r.right+6),b:t+r.height+6};}
 // 설 자리: 날개가 있으면 옆에 떠서, 없으면 단추 위에 올라서서 가리킨다. 자리가 없으면 아래로 간다
 function spot(r){const cx=(r.l+r.r)/2,cy=(r.t+r.b)/2,fx=v=>clamp(v,w/2+6,W()-w/2-6),low=innerHeight-4;
  if(S[st].fly){const yy=clamp(cy+h/2,h+8,low);if(r.r+w+16<W())return {x:r.r+10+w/2,y:yy,d:-1,k:'x'};if(r.l-w-16>0)return {x:r.l-10-w/2,y:yy,d:1,k:'x'};}
