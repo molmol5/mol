@@ -100,3 +100,6 @@ html .clip-now button{background:var(--cd)!important}html #shotAdd{background:va
 /* 예시 팀 안내와 최적화 단추 */
 .example-note:not([hidden]){display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}.example-note>span{flex:1 1 240px}html .example-note.example-note>button{min-height:46px!important;padding:0 20px!important;border:0!important;border-radius:12px!important;background:var(--ky)!important;color:var(--ok-on)!important;font-weight:600!important;font-size:16px;cursor:pointer}@media(max-width:860px){.example-note>button{flex:1 1 100%}}
 #spHow{display:block;width:100%;max-width:600px;height:auto;aspect-ratio:15/8;border-radius:12px;background:#14101c}
+
+/* 안내 영상 위의 재생 단추 */
+.hv{position:relative;display:block;width:100%;max-width:600px}.hv video{display:block;width:100%;height:auto}.hv>button.hvb{position:absolute;inset:0;margin:auto;width:max-content;height:52px;min-height:0;padding:0 22px 0 18px;display:flex;align-items:center;gap:10px;border:0;border-radius:26px;background:#14101cd9!important;color:#fff!important;font-size:16px;font-weight:700;line-height:1;box-shadow:0 4px 18px #0006;cursor:pointer}.hv>button.hvb[hidden]{display:none}.hvb i{width:0;height:0;border:solid transparent;border-width:9px 0 9px 15px;border-left-color:#fff}

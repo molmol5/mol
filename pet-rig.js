@@ -32,24 +32,26 @@ function drawAura(g,B,o,t,z){if(!o)return;const f=o.f[Math.floor(Math.max(0,t)*2
 // ---- 인형: 걷기, 날기, 활공, 들림, 어지러움 자세를 원래 움직임 위에 얹는다 ----
 // 용은 왼쪽을 본다. 각도는 반시계가 +라서 앞다리가 뒤로 접히면 +, 앞으로 나가면 -
 // cut: 그림 하나에 붙어 있는 다리를 나눈다 [이름, 모양, 관절 x, y, 휘는지, 몸 뒤인지, 가져다 놓을 거리 x, y]. del: 지울 자리
+// mo: 입 자리 [가운데에서 앞으로, 발에서 위로] (키에 대한 비율)
 // g: 활공 자세 {t 몸 기울기, c 기울이는 축, 나머지는 뼈나 다리 이름}. fw: 날갯짓 [뼈, 내려치는 각도]
 const R4=(a,b,c,d)=>`M${a} ${b}H${c}V${d}H${a}z`;
 const SP={
- w1:{turn:1,head:'head',tail:'tail',leg:{f1:['arm1',46,0],f2:['arm2',44,0]},cut:{god_baby_body:[['h1','M4 50 12 53 25 53 34 50 34 74 4 74z',19,50,1,1],['h2','M42 55 62 54 70 60 70 74 42 74z',54,54,1,1]]},A:17,eye:{god_baby_eye:0},g:{t:-4,c:[-5,-85],f1:62,f2:58,h1:66,h2:62,tail:-20}},
- w2:{head:'head',tail:'tail',cut:{god_child_body:[['h2','M104 92 112 101 126 99 134 90 134 134 104 134z',116,94,1,1,-31,-3],['f2','M0 86 20 86 41 84 41 139 0 139z',29,86,1,1],['h1','M104 92 112 101 126 99 134 90 134 134 104 134z',118,96,1,1],['f1','M61 92 90 92 90 143 58 143 58 134 61 112z',76,92,1,0]]},del:{god_child_body:'M53 89 64 89 64 112 60 131 53 131zM87 89 95 84 95 131 87 131z'},A:19,eye:{god_child_eye:0},fw:[['wing1',-62],['wing2',34]],g:{t:-3,c:[-5,-70],f1:96,f2:92,h1:84,h2:76,tail:16,head:-6,wing1:-14,wing2:10}},
- w3:{head:'head',tail:'tail',leg:{f1:['arm1',128,0],f2:['arm2',126,0]},hind:{h1:'leg1',h2:'leg2'},A:9,eye:{god_adult_eye:[[4,6,7],[20,7,8]]},fw:[['wing1',-66],['wing2',58]],sh:{f1:.6,f2:.55},g:{t:50,c:[-5,-60],neck:-30,head:-16,f1:22,f2:16,h1:26,h2:4,tail:-10,wing1:-26,wing2:-30}},
- w4:{head:'head',A:0,eye:{god_capsule_eye:0}},
- w5:{head:'head',tail:'tail',cut:{god_capsule2_body:[['f2',R4(16,46,45,66),31,46,1,1],['f1',R4(47,45,78,66),62,45,1,1]],god_capsule_body_acc3:[['f2',R4(16,60,48,76),32,60,1,1],['f1',R4(49,60,85,76),66,60,1,1]]},A:20,eye:{god_capsule2_eye:0},fw:[['wing1',58],['wing2',-58]],g:{t:30,c:[-2,-100],head:-20,f1:40,f2:36,tail:14,wing1:14,wing2:-34}},
- d1:{head:'bone5',cut:{leg1:[['f1',R4(0,0,61,73),45,16,0,0],['h1',R4(62,0,112,73),86,26,0,0]],leg2:[['f2',R4(0,0,34,36),26,5,0,0],['h2',R4(35,0,67,36),47,9,0,0]]},A:15,eye:{head:[[33.5,67,11]]},g:{t:-3,c:[-20,-90],f1:52,f2:48,h1:44,h2:50}},
- d2:{head:'bone5',tail:'bone4',cut:{leg1:[['f1','M0 0H127.5V52L122 90V125H0z',100,28,0,0],['h1','M176 0H128V52L124 90V125H176z',150,28,0,0]],leg2:[['f2',R4(0,0,36,64),27,16,0,0],['h2',R4(36,0,70,64),52,6,0,0]]},A:13,eye:{head:[[31.5,90,10]]},fw:[['bone7',-52],['bone8',44]],sh:{f1:.72,f2:.7},g:{t:-5,c:[-5,-80],f1:122,f2:96,h1:58,h2:62,bone4:-10,bone5:-5,bone7:-16,bone8:14}},
- d3:{head:'bone2',tail:'bone6',cut:{leg:[['f1',R4(0,0,112,146),74,72,0,0],['h1',R4(112,0,203,146),156,70,0,0]],adult_leg1_acc33:[['f1',R4(0,0,112,181),62,100,0,0],['h1',R4(112,0,198,181),160,100,0,0]]},A:7,eye:{head:[[13,66,8]]},fw:[['bone4',-60],['bone5',60]],g:{t:40,c:[5,-20],bone2:-26,f1:34,h1:38,bone6:-46,bone4:-34,bone5:-8}},
- d4:{head:'bone5',cut:{leg:[['f1',R4(0,0,37,33),22,5,0,0],['h1',R4(37,0,76,33),56,5,0,0]],leg_acc2:[['f1',R4(0,0,37,36),22,6,0,0],['h1',R4(37,0,79,36),56,6,0,0]]},A:16,eye:{head:[[60,71.500,20,'M40 82C38 70 45 53 60 51H70C78 57 81 66 80 75 77 86 69 92.500 60 92.500 50 92.500 42 90 40 82z']],head_acc2:[[71,88,17,'M51 106C54 92 62 74 80 68.500 86 76 87 86 83 94 75 102 63 106 51 106z']]}},
- d5:{head:'bone2',tail:'bone6',cut:{darknix_capsule2_body:[['f1',R4(16,45,46,68),31,45,1,1],['h1',R4(52,45,87,68),68,45,1,1]],body_acc3:[['f1',R4(23,56,48,81),36,56,1,1],['h1',R4(56,58,86,81),70,58,1,1]]},A:19,eye:{darknix_capsule2_eye:0},fw:[['bone4',56],['bone5',-96]],g:{t:28,c:[0,-90],bone2:-20,f1:40,h1:46,bone6:18,bone4:-16,bone5:30}}};
+ w1:{mo:[0.11,0.44],turn:1,head:'head',tail:'tail',leg:{f1:['arm1',46,0],f2:['arm2',44,0]},cut:{god_baby_body:[['h1','M4 50 12 53 25 53 34 50 34 74 4 74z',19,50,1,1],['h2','M42 55 62 54 70 60 70 74 42 74z',54,54,1,1]]},A:17,eye:{god_baby_eye:0},g:{t:-4,c:[-5,-85],f1:62,f2:58,h1:66,h2:62,tail:-20}},
+ w2:{mo:[0.42,0.615],head:'head',tail:'tail',cut:{god_child_body:[['h2','M104 92 112 101 126 99 134 90 134 134 104 134z',116,94,1,1,-31,-3],['f2','M0 86 20 86 41 84 41 139 0 139z',29,86,1,1],['h1','M104 92 112 101 126 99 134 90 134 134 104 134z',118,96,1,1],['f1','M61 92 90 92 90 143 58 143 58 134 61 112z',76,92,1,0]]},del:{god_child_body:'M53 89 64 89 64 112 60 131 53 131zM87 89 95 84 95 131 87 131z'},A:19,eye:{god_child_eye:0},fw:[['wing1',-62],['wing2',34]],g:{t:-3,c:[-5,-70],f1:96,f2:92,h1:84,h2:76,tail:16,head:-6,wing1:-14,wing2:10}},
+ w3:{gg:13,mo:[0.2,0.665],head:'head',tail:'tail',leg:{f1:['arm1',128,0],f2:['arm2',126,0]},hind:{h1:'leg1',h2:'leg2'},A:9,eye:{god_adult_eye:[[4,6,7],[20,7,8]]},fw:[['wing1',-66],['wing2',58]],sh:{f1:.6,f2:.55},g:{t:50,c:[-5,-60],neck:-30,head:-16,f1:22,f2:16,h1:26,h2:4,tail:-10,wing1:-26,wing2:-30}},
+ w4:{mo:[0.2,0.355],head:'head',A:0,eye:{god_capsule_eye:0}},
+ w5:{mo:[0.125,0.37],head:'head',tail:'tail',cut:{god_capsule2_body:[['f2',R4(16,46,45,66),31,46,1,1],['f1',R4(47,45,78,66),62,45,1,1]],god_capsule_body_acc3:[['f2',R4(16,60,48,76),32,60,1,1],['f1',R4(49,60,85,76),66,60,1,1]]},A:20,eye:{god_capsule2_eye:0},fw:[['wing1',58],['wing2',-58]],g:{t:30,c:[-2,-100],head:-20,f1:40,f2:36,tail:14,wing1:14,wing2:-34}},
+ d1:{mo:[0.4,0.23],head:'bone5',cut:{leg1:[['f1',R4(0,0,61,73),45,16,0,0],['h1',R4(62,0,112,73),86,26,0,0]],leg2:[['f2',R4(0,0,34,36),26,5,0,0],['h2',R4(35,0,67,36),47,9,0,0]]},A:15,eye:{head:[[33.5,67,11]]},g:{t:-3,c:[-20,-90],f1:52,f2:48,h1:44,h2:50}},
+ d2:{mo:[0.366,0.27],head:'bone5',tail:'bone4',cut:{leg1:[['f1','M0 0H127.5V52L122 90V125H0z',100,28,0,0],['h1','M176 0H128V52L124 90V125H176z',150,28,0,0]],leg2:[['f2',R4(0,0,36,64),27,16,0,0],['h2',R4(36,0,70,64),52,6,0,0]]},A:13,eye:{head:[[31.5,90,10]]},fw:[['bone7',-52],['bone8',44]],sh:{f1:.72,f2:.7},g:{t:-5,c:[-5,-80],f1:122,f2:96,h1:58,h2:62,bone4:-10,bone5:-5,bone7:-16,bone8:14}},
+ d3:{gg:13,mo:[0.16,0.57],head:'bone2',tail:'bone6',cut:{leg:[['f1',R4(0,0,112,146),74,72,0,0],['h1',R4(112,0,203,146),156,70,0,0]],adult_leg1_acc33:[['f1',R4(0,0,112,181),62,100,0,0],['h1',R4(112,0,198,181),160,100,0,0]]},A:7,eye:{head:[[13,66,8]]},fw:[['bone4',-60],['bone5',60]],g:{t:40,c:[5,-20],bone2:-26,f1:34,h1:38,bone6:-46,bone4:-34,bone5:-8}},
+ d4:{mo:[0.13,0.295],head:'bone5',cut:{leg:[['f1',R4(0,0,37,33),22,5,0,0],['h1',R4(37,0,76,33),56,5,0,0]],leg_acc2:[['f1',R4(0,0,37,36),22,6,0,0],['h1',R4(37,0,79,36),56,6,0,0]]},A:16,eye:{head:[[60,71.500,20,'M40 82C38 70 45 53 60 51H70C78 57 81 66 80 75 77 86 69 92.500 60 92.500 50 92.500 42 90 40 82z']],head_acc2:[[71,88,17,'M51 106C54 92 62 74 80 68.500 86 76 87 86 83 94 75 102 63 106 51 106z']]}},
+ d5:{mo:[0.05,0.385],head:'bone2',tail:'bone6',cut:{darknix_capsule2_body:[['f1',R4(16,45,46,68),31,45,1,1],['h1',R4(52,45,87,68),68,45,1,1]],body_acc3:[['f1',R4(23,56,48,81),36,56,1,1],['h1',R4(56,58,86,81),70,58,1,1]]},A:19,eye:{darknix_capsule2_eye:0},fw:[['bone4',56],['bone5',-96]],g:{t:28,c:[0,-90],bone2:-20,f1:40,h1:46,bone6:18,bone4:-16,bone5:30}}};
 const AS=[0,1.1,1.1,1.6,1.2,1.3],FX=['','child1','child2','adult','capsule','capsule2'],SWIRL={w:['#fff','#3d55a8'],d:['#241516','#ff7a3d']};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;};
 class Doll{
  constructor(id,sk){this.id=id;this.k=id[0];this.st=+id[1];this.sk=sk;this.sp=SP[id];this.t=0;this.v={};this.cut={};this.fx=[];this.acc='';this.aura=null;this.auraN=0;this.dz=0;this.flip=1;
   const b=sk.box('wait');this.b=b;this.cx=(b[0]+b[2])/2;this.w=b[2]-b[0];this.h=b[3]-b[1];
+   {sk.pose('wait',0);this.hi=sk.n.get(this.sp.head);const [a,c,d,e,x,y]=this.hm=[...sk.W[this.hi]],q=a*e-c*d,u=this.cx-this.sp.mo[0]*this.h-x,v=b[1]+this.sp.mo[1]*this.h-y;this.ml=[(e*u-d*v)/q,(a*v-c*u)/q];}
   for(const n in this.sp.cut||{}){let a=null;for(const [k,v] of sk.M)if(k.split('|')[1]===n)a=v;if(!a)continue;const src=cv(a.w,a.h),g=src.getContext('2d');g.drawImage(sk.im,a.x,a.y,a.w,a.h,0,0,a.w,a.h);const body=cv(a.w,a.h),q=body.getContext('2d');q.drawImage(src,0,0);q.globalCompositeOperation='destination-out';const P=[];
    for(const [r,d,px,py,bend,back,ox=0,oy=0] of this.sp.cut[n]){const p=new Path2D(d),c=cv(a.w,a.h),e=c.getContext('2d');e.save();e.clip(p);e.drawImage(src,0,0);e.restore();if(!ox)q.fill(p);P.push({r,c,px,py,bend,back,ox,oy,w:a.w,h:a.h});}
    if(this.sp.del?.[n])q.fill(new Path2D(this.sp.del[n]));this.cut[n]={body,P};}}
@@ -60,9 +62,11 @@ class Doll{
   else if(m==='up'){legs(k=>Math.sin(t*15+{f1:0,f2:2.2,h1:3.4,h2:5}[k])*(A||8)*1.1);T.H=Math.sin(t*9)*5;rate=18;}
   else if((m==='fl'||m==='gl')&&S.g){const K=m==='gl'?1:.72;T.t=(g.t||0)*K;for(const k in g)if(!/^[tc]$/.test(k))T[k]=g[k]*K;for(const k of ['f1','f2','h1','h2'])if(k in T)T[k]+=Math.sin(t*3.1+k.charCodeAt(1)+k.charCodeAt(0))*3;rate=m==='gl'?6:9;}
   let f=0;if(S.fw){if(m==='fl'||m==='up')f=.5-.5*Math.cos(t*(m==='up'?19:14.5));else if(m==='gl')f=(s.flap||0)+.03*Math.sin(t*5);for(const [n,a] of S.fw)T['F'+n]=a*f;}
-  if(s.pt)T.f1=-(this.st>2?26:46)+Math.sin(t*8)*9;if(this.dz)T.H=(T.H||0)+Math.sin(t*5.2)*9;
+  if(s.pt)T.f1=-(this.st>2?26:46)+Math.sin(t*8)*9;if(s.gag)T.H=s.gag*(S.gg??20);else if(this.dz)T.H=(T.H||0)+Math.sin(t*5.2)*9;
   const V=this.v;let live=false;for(const k of new Set([...Object.keys(V),...Object.keys(T)])){const a=V[k]||0,b=T[k]||0,z=k[0]==='F'?30:rate;V[k]=a+(b-a)*Math.min(1,dt*z);if(Math.abs(V[k])>.05)live=true;else if(!b)delete V[k];}
   this.turned=S.turn&&(m==='wk'||m==='pl');return live;}
+ // 지금 입이 있는 자리. 고개를 숙이면 따라 움직인다
+ mouth(){const m=this.hm,[x,y]=this.ml;return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];}
  names(){return this.nm??=Object.assign({},...Object.values(this.sp.cut||{}).flat().map(p=>({[p[0]]:1})),this.sp.leg,this.sp.hind);}
  mods(){const S=this.sp,V=this.v,M={},on=(n,o)=>{const m=M[n]??={r:0};m.r+=o.r||0;for(const k of ['p','x','y','sx','sy'])if(o[k]!==undefined)m[k]=o[k];};
   if(V.t){const r=this.sk.j.b[0];on(r[0],{r:V.t,p:[S.g.c[0]-r[2],S.g.c[1]-r[3]]});}
@@ -82,13 +86,15 @@ class Doll{
  draw(g,B,z){const s=this.s||{},an=s.att&&this.sk.has('att')?(this.acc&&this.sk.has(this.acc+'_att')?this.acc+'_att':'att'):this.acc||'wait',M=s.att?null:this.mods(),stay=!s.m;
   if(this.turned&&M){M.head={...(M.head||{}),r:M.head?.r||0};}
   this.sk.pose(an,this.t,M);if(this.turned){const i=this.sk.n.get('head'),e=this.sk.n.get('eye'),c=this.sk.W[i][4]+6,f=[-1,0,0,1,2*c+4,0];this.sk.W[i]=mul(f,this.sk.W[i]);if(e>=0)this.sk.W[e]=mul(f,this.sk.W[e]);}
-  if(this.aura)drawAura(g,B,this.aura.back,this.t,AS[this.st]);
+   this.hm=[...this.sk.W[this.hi]];
+   if(this.aura)drawAura(g,B,this.aura.back,this.t,AS[this.st]);
   this.sk.each((a,w,i,n)=>{const nm=this.sk.att[i];if(!stay&&!s.att&&/shield|sord/.test(nm))return;const m=mul(B,w),c=this.cut[nm],E=this.sp.eye?.[nm];g.globalAlpha=this.sk.al[i];
    if(this.dz&&E===0){const o=this.white(a,nm);g.setTransform(...m);g.drawImage(o,0,0);this.swirl(g,m,a.w/2,a.h/2,Math.min(a.w,a.h)*.5);}
    else if(c&&!s.att){const v=k=>this.v[k]||0;for(const p of c.P)if(p.back)this.bend(g,m,p,v(p.r),v('l'+p.r));g.setTransform(...m);g.drawImage(c.body,0,0);for(const p of c.P)if(!p.back)this.bend(g,m,p,v(p.r),v('l'+p.r));}
    else{g.setTransform(...m);if(this.sk.tint[i])g.drawImage(this.sk.dye(a,this.sk.tint[i]),0,0);else g.drawImage(this.sk.im,a.x,a.y,a.w,a.h,0,0,a.w,a.h);}
    if(this.dz&&Array.isArray(E))for(const [x,y,r,p] of E)this.swirl(g,m,x,y,r,1,p);});
-  g.globalAlpha=1;for(const f of this.fx){f.pose(FX[this.st],this.t);f.draw(g,B);}if(this.aura)drawAura(g,B,this.aura.front,this.t,AS[this.st]);g.setTransform(1,0,0,1,0,0);}
+   g.globalAlpha=1;if(s.gape>.02){const [x,y]=this.mouth(),q=this.h*(this.st===3?.016:.027)*s.gape,m=this.hm,n=Math.hypot(m[0],m[1])||1;g.setTransform(...mul(B,[m[0]/n,m[1]/n,-m[1]/n,m[0]/n,x,y]));g.beginPath();g.ellipse(0,0,q*1.3,q,0,0,7);g.fillStyle='#5b1f2b';g.fill();g.lineWidth=this.h*.008;g.strokeStyle=this.k==='w'?'#2a2430':'#120a0c';g.stroke();}
+   for(const f of this.fx){f.pose(FX[this.st],this.t);f.draw(g,B);}if(this.aura)drawAura(g,B,this.aura.front,this.t,AS[this.st]);g.setTransform(1,0,0,1,0,0);}
  white(a,n){this.wh??={};return this.wh[n]??=(()=>{const c=cv(a.w,a.h),g=c.getContext('2d');g.drawImage(this.sk.im,a.x,a.y,a.w,a.h,0,0,a.w,a.h);g.globalCompositeOperation='source-in';g.fillStyle=SWIRL[this.k][0];g.fillRect(0,0,a.w,a.h);return c;})();}
 }
 const doll=async id=>new Doll(id,await load(id));
