@@ -111,7 +111,7 @@ a{color:inherit}
 </main>
 <aside id="d" aria-label="드래곤 상세"></aside>
 </div>
-<script src="dex-data.js?v=81924824"></script>
+<script src="dex-data.js?v=7dd6908b"></script>
 <script>
 (() => {
 const D = DEX.list, by = Object.fromEntries(D.map(d => [d.id, d])), $ = s => document.querySelector(s);
@@ -151,10 +151,17 @@ const SORT = { no: (a, b) => a.i - b.i, new: (a, b) => (b.gid || 0) - (a.gid || 
 const gr = v => Number.isInteger(v) ? v.toFixed(1) : String(v); // 7이면 7.0
 const sub = d => ({ tr: d.tr == null ? '초월등급 없음' : '초월 ' + gr(d.tr), hp: '체력 ' + d.v[0], at: '공격 ' + d.v[1], df: '방어 ' + d.v[2], ev: '합 ' + ev(d.v) }[S.sort] || `${d.e} · ${d.k === '일반' ? d.t : d.k}`);
 
+const card = d => `<button class="card" data-id="${d.id}" style="--c:${EC[d.e]}"${cur === d ? ' aria-current="true"' : ''}><span class="pic"><img loading="lazy" alt="" src="${thumb(d, 4)}"></span>${own[d.id] ? '<span class="own">보유</span>' : ''}<b>${esc(d.n)}</b><small><span class="dot"></span>${esc(sub(d))}</small></button>`;
+// 다른 언어로 볼 때는 카드를 조금씩 그린다. 한꺼번에 그리면 번역기가 832마리를 다 훑느라 다른 글이 번역되지 않는다
+let lim = (() => { try { return parent.DVTr.now() ? 48 : Infinity; } catch { return Infinity; } })();
+function grow() { if (lim >= shown.length) return false; $('#grid').insertAdjacentHTML('beforeend', shown.slice(lim, lim + 48).map(card).join('')); lim += 48; seen(); return true; }
+const eye = lim < Infinity && new IntersectionObserver(L => { if (L.some(x => x.isIntersecting)) grow(); }, { rootMargin: '500px' });
+function seen() { if (!eye) return; eye.disconnect(); const c = $('#grid').lastElementChild; if (c && lim < shown.length) eye.observe(c); }
 function draw() {
   shown = D.filter(d => (!S.q || d.key.indexOf(S.q) >= 0) && (!S.e.size || S.e.has(d.e)) && (!S.t.size || S.t.has(d.t)) && SEL.every(s => !S.sel[s[0]] || s[3](d, S.sel[s[0]]))).sort((a, b) => SORT[S.sort](a, b) || a.i - b.i);
   $('#cnt').innerHTML = `<b>${shown.length}</b>마리${/hp|at|df|ev/.test(S.sort) ? ' · 45레벨 성체 기준, 등급제는 SSS 기준' : ''}`;
-  $('#grid').innerHTML = shown.map(d => `<button class="card" data-id="${d.id}" style="--c:${EC[d.e]}"${cur === d ? ' aria-current="true"' : ''}><span class="pic"><img loading="lazy" alt="" src="${thumb(d, 4)}"></span>${own[d.id] ? '<span class="own">보유</span>' : ''}<b>${esc(d.n)}</b><small><span class="dot"></span>${esc(sub(d))}</small></button>`).join('') || '<p class="none">조건에 맞는 드래곤이 없습니다. 초기화를 눌러 보세요.</p>';
+  $('#grid').innerHTML = shown.slice(0, lim).map(card).join('') || '<p class="none">조건에 맞는 드래곤이 없습니다. 초기화를 눌러 보세요.</p>';
+  seen();
   $('#sum').textContent = `게임 버전 ${DEX.ver} 기준 ${D.length}마리 · 보유 ${D.filter(d => own[d.id]).length}`;
 }
 $('#grid').onclick = e => { const c = e.target.closest('.card'); if (c) open(c.dataset.id); };
@@ -202,7 +209,7 @@ $('#d').onclick = e => { const b = e.target.closest('button'); if (!b) return; c
   else if (x.go) open(x.go); else if (x.mv) mv(+x.mv); else if (b.id === 'close') shut(); };
 $('#d').oninput = e => { if (e.target.id === 'lv') { L = +e.target.value; $('#d output').textContent = L; $('#sv').innerHTML = stats(cur); }
   if (e.target.id === 'own') { if (e.target.checked) own[cur.id] = 1; else delete own[cur.id]; if (HOST) { HOST.own(cur, e.target.checked); } draw(); } };
-function mv(n) { const i = shown.indexOf(cur), t = shown[(i + n + shown.length) % shown.length]; if (t) { open(t.id); const c = document.querySelector(`.card[data-id="${t.id}"]`); if (c && innerWidth > 980) c.scrollIntoView({ block: 'nearest' }); } }
+function mv(n) { const i = shown.indexOf(cur), t = shown[(i + n + shown.length) % shown.length]; if (t) { while (shown.indexOf(t) >= lim && grow()); open(t.id); const c = document.querySelector(`.card[data-id="${t.id}"]`); if (c && innerWidth > 980) c.scrollIntoView({ block: 'nearest' }); } }
 function shut() { document.documentElement.classList.remove('open'); void 0; }
 addEventListener('keydown', e => { if (e.key === 'Escape') shut(); if (/^(INPUT|SELECT)$/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft') mv(-1); if (e.key === 'ArrowRight') mv(1); });
 addEventListener('hashchange', () => open(location.hash.slice(1)));
