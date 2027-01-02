@@ -111,7 +111,7 @@ a{color:inherit}
 </main>
 <aside id="d" aria-label="드래곤 상세"></aside>
 </div>
-<script src="dex-data.js?v=7dd6908b"></script>
+<script src="dex-data.js?v=cf0b9d3a"></script>
 <script>
 (() => {
 const D = DEX.list, by = Object.fromEntries(D.map(d => [d.id, d])), $ = s => document.querySelector(s);
@@ -150,13 +150,13 @@ $('#reset').onclick = () => { S.q = ''; S.e.clear(); S.t.clear(); S.sel = {}; S.
 const SORT = { no: (a, b) => a.i - b.i, new: (a, b) => (b.gid || 0) - (a.gid || 0), name: (a, b) => a.n.localeCompare(b.n, 'ko'), tr: (a, b) => (b.tr == null ? -99 : b.tr) - (a.tr == null ? -99 : a.tr), hp: (a, b) => b.v[0] - a.v[0], at: (a, b) => b.v[1] - a.v[1], df: (a, b) => b.v[2] - a.v[2], ev: (a, b) => ev(b.v) - ev(a.v) };
 const gr = v => Number.isInteger(v) ? v.toFixed(1) : String(v); // 7이면 7.0
 const sub = d => ({ tr: d.tr == null ? '초월등급 없음' : '초월 ' + gr(d.tr), hp: '체력 ' + d.v[0], at: '공격 ' + d.v[1], df: '방어 ' + d.v[2], ev: '합 ' + ev(d.v) }[S.sort] || `${d.e} · ${d.k === '일반' ? d.t : d.k}`);
-
 const card = d => `<button class="card" data-id="${d.id}" style="--c:${EC[d.e]}"${cur === d ? ' aria-current="true"' : ''}><span class="pic"><img loading="lazy" alt="" src="${thumb(d, 4)}"></span>${own[d.id] ? '<span class="own">보유</span>' : ''}<b>${esc(d.n)}</b><small><span class="dot"></span>${esc(sub(d))}</small></button>`;
 // 다른 언어로 볼 때는 카드를 조금씩 그린다. 한꺼번에 그리면 번역기가 832마리를 다 훑느라 다른 글이 번역되지 않는다
 let lim = (() => { try { return parent.DVTr.now() ? 48 : Infinity; } catch { return Infinity; } })();
 function grow() { if (lim >= shown.length) return false; $('#grid').insertAdjacentHTML('beforeend', shown.slice(lim, lim + 48).map(card).join('')); lim += 48; seen(); return true; }
 const eye = lim < Infinity && new IntersectionObserver(L => { if (L.some(x => x.isIntersecting)) grow(); }, { rootMargin: '500px' });
 function seen() { if (!eye) return; eye.disconnect(); const c = $('#grid').lastElementChild; if (c && lim < shown.length) eye.observe(c); }
+
 function draw() {
   shown = D.filter(d => (!S.q || d.key.indexOf(S.q) >= 0) && (!S.e.size || S.e.has(d.e)) && (!S.t.size || S.t.has(d.t)) && SEL.every(s => !S.sel[s[0]] || s[3](d, S.sel[s[0]]))).sort((a, b) => SORT[S.sort](a, b) || a.i - b.i);
   $('#cnt').innerHTML = `<b>${shown.length}</b>마리${/hp|at|df|ev/.test(S.sort) ? ' · 45레벨 성체 기준, 등급제는 SSS 기준' : ''}`;
