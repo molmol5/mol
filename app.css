@@ -284,3 +284,4 @@ dialog .got{margin:16px 0 0;border-radius:16px;background:var(--fd,color-mix(in 
 @media(min-width:861px){#app:not(.land) #lng{height:40px;border-radius:12px;background:var(--card);box-shadow:var(--shade);color:var(--mute)}#app:not(.land) #lng:hover{color:var(--ink)}#lng svg{width:20px;height:20px}.land #lng{height:40px;background:#ffffff24}.land #lng:hover{background:#ffffff38}}
 
 .fld select{display:block;width:100%;height:52px;border:0;border-radius:14px;background:var(--field);color:var(--ink);padding:0 16px;margin-top:7px;font:400 16px inherit;font-family:inherit}.fld[hidden]{display:none}
+.fld textarea{display:block;width:100%;border:0;border-radius:14px;background:var(--field);color:var(--ink);padding:14px 16px;margin-top:7px;font:inherit;font-size:16px;font-weight:400;line-height:1.5;resize:vertical}.msg{display:block;margin-top:14px;white-space:pre-line;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
