@@ -22,18 +22,19 @@ If asked to do so, please tell the person this and check that they have the auth
 <script>(function(){var t;try{t=localStorage.getItem('dv-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
 <link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="app.css?v=c078f6cf"><link rel="stylesheet" href="pet.css?v=c078f6cf"><link rel="stylesheet" href="arena.css?v=c078f6cf">
+<link rel="stylesheet" href="app.css?v=81924824"><link rel="stylesheet" href="pet.css?v=81924824"><link rel="stylesheet" href="arena.css?v=81924824">
 </head>
 <body>
 <div id="app" hidden>
  <aside id="side"><button class="brand" data-go="home" aria-label="메뉴로"><span id="ttl"></span></button>
   <div class="tl"><button id="thm" type="button" aria-label="밝기 바꾸기"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.200A8.200 8.200 0 0 1 9.800 4a8.200 8.200 0 1 0 10.200 10.200z"/></svg><svg class="su" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.800M12 19.200V21M3 12h1.800M19.200 12H21M5.600 5.600l1.300 1.300M17.100 17.100l1.300 1.300M5.600 18.400l1.300-1.300M17.100 6.900l1.300-1.300"/></svg></button>
+  <label id="lng" class="notranslate" translate="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.400 2.300 3.600 5.100 3.600 8.500s-1.200 6.200-3.600 8.500c-2.400-2.300-3.600-5.100-3.600-8.500s1.200-6.200 3.600-8.500z"/></svg><select aria-label="언어 Language" title="언어 Language"></select></label>
   <div class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="find" type="search" placeholder="찾아보기" spellcheck="false" autocapitalize="off" aria-label="용이나 기능 찾기" autocomplete="off"><div id="found" hidden></div></div></div>
   <nav id="main" aria-label="메뉴"></nav><button id="me" data-go="set" aria-label="설정"></button></aside>
  <div id="stage"><div id="hat"><header id="head" hidden></header><div id="bar" role="status" hidden></div></div><main id="page"></main><div id="frames" hidden></div></div>
 </div>
 <dialog id="login" aria-labelledby="lt"></dialog>
 <dialog id="dlg"></dialog><div id="toast" role="status"></div>
-<script src="guard.js?v=c078f6cf"></script><script src="config.js?v=c078f6cf"></script><script src="dex-names.js?v=c078f6cf"></script><script src="spec.js?v=c078f6cf"></script><script src="pet-rig.js?v=c078f6cf"></script>
-<script src="pet.js?v=c078f6cf"></script><script src="arena.js?v=c078f6cf"></script><script src="app.js?v=c078f6cf"></script>
+<script src="guard.js?v=81924824"></script><script src="tr.js?v=81924824"></script><script src="config.js?v=81924824"></script><script src="dex-names.js?v=81924824"></script><script src="spec.js?v=81924824"></script><script src="pet-rig.js?v=81924824"></script>
+<script src="pet.js?v=81924824"></script><script src="arena.js?v=81924824"></script><script src="app.js?v=81924824"></script>
 </body></html>

@@ -276,4 +276,8 @@ dialog .acts.up{grid-auto-flow:row;gap:8px}
 
 .rd #pet,.rd #petT{display:none!important}.rd :is(#side,#head){pointer-events:none;opacity:.5}
 
+#lang{min-height:40px;padding:0 10px;border-radius:12px;border:0;background:var(--field);color:var(--ink);font-weight:600;flex:none}.langs{font-weight:inherit}
 #alist .row b{margin-right:8px}.jt{display:inline-block;font-size:13px;font-weight:400;color:var(--mt)}
+/* 언어 단추: 투명한 고르기 칸을 그림 위에 덮어 휴대폰의 기본 고르기 창이 뜬다 */
+#lng{position:relative;display:grid;place-items:center;width:40px;height:44px;flex:none;color:#fff;border-radius:50%}#lng svg{width:22px;height:22px}#lng select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}#lng option{color:#222;background:#fff}#lng:focus-within{outline:2px solid #fff;outline-offset:-4px}#lng:has(select:not(:focus-visible)){outline:0}
+@media(max-width:430px){.tl .find,.land .tl .find,#thm,.land #thm,#lng,#app:not(.land) .tl #find{width:32px}.tl .find>svg{left:5px}#app:not(.land) #ttl{gap:5px}#app:not(.land) #ttl b{font-size:15px;padding-left:6px}}
