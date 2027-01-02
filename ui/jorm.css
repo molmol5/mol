@@ -111,3 +111,6 @@ html .inv-sec .ex-fold{margin:0 0 10px!important}.ex-fold .shot-place{grid-templ
 
 .shot-card.miss{border-style:dashed}.shot-card.miss .shot-pic{opacity:.5}.shot-fix.by summary{width:max-content;padding:0 12px;border:1px solid currentColor;border-radius:9px;color:var(--ink,inherit);font-weight:600;list-style:none}.shot-fix.by summary::-webkit-details-marker{display:none}
 html .shot-it .hand-b[data-hand-ok]{background:var(--ky)!important;color:var(--ok-on)!important}
+
+.shot-top{margin-top:14px;padding:12px 16px 16px;border-radius:16px;background:var(--fd)}.shot-top .shot-opts{display:grid;gap:0;margin:0 0 8px}html .shot-top .shot-opts label{display:flex!important;flex-direction:row!important;align-items:center;gap:10px!important;min-height:44px;margin:0;font-size:15px!important}html .shot-top .shot-opts input{flex:0 0 20px;width:20px!important;height:20px!important;min-height:0!important;margin:0}html .shot-top .shot-actions button{background:var(--cd)!important}html .shot-top .shot-actions [data-act=apply]{background:var(--ky)!important;color:var(--ok-on)!important}@media(max-width:860px){.shot-top .shot-actions{display:grid;grid-template-columns:repeat(3,1fr)}html .shot-top .shot-actions button{padding:0 6px!important}.shot-top [data-act=apply]{grid-column:1/-1}}
+.shot-status,#shotOut{scroll-margin-top:64px}
